@@ -155,15 +155,15 @@ export const HistoryPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="w-4 h-4 text-[#7C7AAE] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Search conversations..."
-              className="h-[42px] w-[240px] pl-10 pr-3 rounded-xl bg-[#15123A] border border-[#2D2A6E] text-xs text-white placeholder-[#7C7AAE] focus:outline-none focus:border-violet-500"
+              className="h-[42px] w-full sm:w-[240px] pl-10 pr-3 rounded-xl bg-[#15123A] border border-[#2D2A6E] text-xs text-white placeholder-[#7C7AAE] focus:outline-none focus:border-violet-500"
             />
           </div>
 
@@ -236,7 +236,7 @@ export const HistoryPage: React.FC = () => {
                 {recordings.map((rec) => (
                   <div
                     key={rec.id}
-                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3 py-2 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-white truncate">{rec.title}</p>
@@ -244,7 +244,7 @@ export const HistoryPage: React.FC = () => {
                         {rec.durationSec}s • {new Date(rec.createdAt).toLocaleString()}
                       </p>
                     </div>
-                    <audio controls src={rec.audioDataUrl} className="h-8 max-w-[180px]" />
+                    <audio controls src={rec.audioDataUrl} className="h-8 w-full sm:max-w-[180px]" />
                   </div>
                 ))}
               </div>

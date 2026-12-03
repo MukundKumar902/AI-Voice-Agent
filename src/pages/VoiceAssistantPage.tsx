@@ -368,9 +368,9 @@ export const VoiceAssistantPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
+    <div className="flex-1 flex flex-col lg:flex-row gap-4 sm:gap-6 min-h-0">
       {/* Center Voice Orb Stage */}
-      <div className="flex-1 rounded-[20px] bg-[#15123A] border border-[#2D2A6E] p-6 flex flex-col items-center justify-between gap-5">
+      <div className="flex-1 rounded-[20px] bg-[#15123A] border border-[#2D2A6E] p-4 sm:p-6 flex flex-col items-center justify-between gap-4 sm:gap-5">
         <div className="w-full flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/25 border border-violet-500/60 text-xs font-semibold text-violet-200">
@@ -406,11 +406,11 @@ export const VoiceAssistantPage: React.FC = () => {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select
               value={activeAgent.id}
               onChange={(e) => setActiveAgentId(e.target.value)}
-              className="h-9 px-3 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-xs font-medium text-[#B4B2DC] focus:outline-none focus:border-violet-500"
+              className="h-9 w-full sm:w-auto px-3 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-xs font-medium text-[#B4B2DC] focus:outline-none focus:border-violet-500"
             >
               {agents.map((ag) => (
                 <option key={ag.id} value={ag.id}>
@@ -419,7 +419,7 @@ export const VoiceAssistantPage: React.FC = () => {
               ))}
             </select>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 w-full sm:w-auto">
               <select
                 value={selectedVoiceURI || DEFAULT_ELEVENLABS_VOICE_KEY}
                 onChange={(e) => {
@@ -427,7 +427,7 @@ export const VoiceAssistantPage: React.FC = () => {
                   updateSettings({ preferredVoice: e.target.value });
                 }}
                 title="Select AI Voice"
-                className="h-9 max-w-[215px] px-2.5 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-xs font-medium text-cyan-200 focus:outline-none focus:border-cyan-400"
+                className="h-9 flex-1 sm:flex-initial sm:max-w-[215px] min-w-0 px-2.5 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-xs font-medium text-cyan-200 focus:outline-none focus:border-cyan-400"
               >
                 <optgroup label="ElevenLabs Studio Voices">
                   {ELEVENLABS_PREMADE_VOICES.map((ev) => (
@@ -469,7 +469,7 @@ export const VoiceAssistantPage: React.FC = () => {
           <button
             type="button"
             onClick={toggleMic}
-            className={`relative w-[205px] h-[205px] rounded-full bg-gradient-to-b from-[#15123A] to-[#0A0822] border-4 flex items-center justify-center cursor-pointer transition-all ${
+            className={`relative w-[165px] h-[165px] sm:w-[205px] sm:h-[205px] rounded-full bg-gradient-to-b from-[#15123A] to-[#0A0822] border-4 flex items-center justify-center cursor-pointer transition-all ${
               isListening || isSpeaking
                 ? 'border-cyan-400 orb-pulse'
                 : 'border-violet-500/80 hover:border-cyan-400 glow-cyan'
@@ -488,7 +488,7 @@ export const VoiceAssistantPage: React.FC = () => {
             </div>
           </button>
 
-          <div className="text-center space-y-1 max-w-md">
+          <div className="text-center space-y-1 w-full max-w-full sm:max-w-md px-1">
             <h2 className="text-lg font-semibold text-white">
               {isSpeaking
                 ? 'Tap Orb to Barge-In & Interrupt'
@@ -499,7 +499,7 @@ export const VoiceAssistantPage: React.FC = () => {
             <p className="text-xs text-[#B4B2DC]">
               {activeAgent.name} • {activeAgent.personality} ({activeAgent.language})
             </p>
-            <p className="text-[11px] text-cyan-300/90 truncate" title={activeAgent.instructions}>
+            <p className="text-[11px] text-cyan-300/90 line-clamp-2 sm:truncate" title={activeAgent.instructions}>
               Instructions: {activeAgent.instructions}
             </p>
           </div>
@@ -578,7 +578,7 @@ export const VoiceAssistantPage: React.FC = () => {
 
       {/* Right Live Conversation + MCP Tool Trace Panel */}
       {livePanelOpen ? (
-        <div className="w-full lg:w-[410px] shrink-0 rounded-[20px] bg-[#15123A] border border-[#2D2A6E] p-5 flex flex-col justify-between gap-4">
+        <div className="w-full lg:w-[410px] shrink-0 rounded-[20px] bg-[#15123A] border border-[#2D2A6E] p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />

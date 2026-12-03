@@ -136,7 +136,7 @@ export const SettingsPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {APP_THEMES.map((theme) => {
             const active = (settings.theme || 'midnight-neon') === theme.id;
             return (
@@ -186,11 +186,11 @@ export const SettingsPage: React.FC = () => {
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-[#B4B2DC]">Preferred AI Voice (Change & Test)</label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
               <select
                 value={settings.preferredVoice || ELEVENLABS_PREMADE_VOICES[0].key}
                 onChange={(e) => updateSettings({ preferredVoice: e.target.value })}
-                className="flex-1 h-12 px-4 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-sm text-white focus:outline-none focus:border-violet-500 cursor-pointer"
+                className="w-full sm:flex-1 min-w-0 h-12 px-4 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-sm text-white focus:outline-none focus:border-violet-500 cursor-pointer"
               >
                 <optgroup label="ElevenLabs Studio Voices (Premade)">
                   {ELEVENLABS_PREMADE_VOICES.map((ev) => (
@@ -212,7 +212,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleTestVoice}
-                className="h-12 px-4 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] hover:border-cyan-400 text-xs font-semibold text-cyan-300 inline-flex items-center gap-1.5 cursor-pointer transition shrink-0"
+                className="w-full sm:w-auto h-12 px-4 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] hover:border-cyan-400 text-xs font-semibold text-cyan-300 inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0"
               >
                 <Volume2 className="w-4 h-4" />
                 <span>Test Voice</span>

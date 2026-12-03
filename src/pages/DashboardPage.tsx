@@ -72,15 +72,15 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="flex flex-col gap-6 flex-1">
       {/* Greeting Banner */}
-      <section className="rounded-[18px] bg-gradient-to-r from-[#15123A] to-[#1E1952] border border-[#2D2A6E] px-7 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <section className="rounded-[18px] bg-gradient-to-r from-[#15123A] to-[#1E1952] border border-[#2D2A6E] px-5 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[26px] font-bold text-white tracking-tight">
+          <h1 className="text-xl sm:text-[26px] font-bold text-white tracking-tight">
             {greeting}, {firstName}!
           </h1>
-          <p className="text-sm text-[#B4B2DC]">Your AI voice assistant is ready to help you.</p>
+          <p className="text-xs sm:text-sm text-[#B4B2DC]">Your AI voice assistant is ready to help you.</p>
         </div>
 
-        <svg width="280" height="58" viewBox="0 0 300 60" fill="none" className="shrink-0 opacity-90">
+        <svg width="280" height="58" viewBox="0 0 300 60" fill="none" className="w-full max-w-[220px] sm:max-w-[280px] h-auto shrink-0 opacity-90">
           <path
             d="M4 32C36 8 66 54 104 30C142 6 176 52 216 26C256 4 280 42 296 24"
             stroke="#22D3EE"
@@ -117,7 +117,7 @@ export const DashboardPage: React.FC = () => {
       {/* Bottom 2-column grid */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
         {/* Start New Conversation */}
-        <div className="rounded-[18px] bg-gradient-to-br from-[#15123A] to-[#1E1952] border border-violet-500/50 p-8 flex flex-col items-center justify-center text-center gap-5">
+        <div className="rounded-[18px] bg-gradient-to-br from-[#15123A] to-[#1E1952] border border-violet-500/50 p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-5">
           <div className="w-[76px] h-[76px] rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#22D3EE] flex items-center justify-center glow-cyan orb-pulse">
             <Mic className="w-8 h-8 text-white" />
           </div>

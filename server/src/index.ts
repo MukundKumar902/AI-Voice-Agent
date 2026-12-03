@@ -12,7 +12,12 @@ const app = express();
 
 app.use(
   cors({
-    origin: [env.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: [
+      env.frontendUrl,
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      /^http:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+):5173$/,
+    ],
     credentials: true,
   })
 );
@@ -44,7 +49,7 @@ app.use('/api/mcp', mcpRouter);
 app.use('/api/techcare', techcareRouter);
 app.use('/api', workspaceRouter);
 
-app.listen(env.port, () => {
+app.listen(env.port, '0.0.0.0', () => {
   console.log(`Voice.ai TechCare API running on http://localhost:${env.port}`);
   console.log(`MCP JSON-RPC Server ready at http://localhost:${env.port}/api/mcp`);
 });

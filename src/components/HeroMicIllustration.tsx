@@ -2,7 +2,7 @@ import React from 'react';
 
 export const HeroMicIllustration: React.FC = () => {
   return (
-    <div className="relative flex items-center justify-center w-[320px] h-[270px] select-none">
+    <div className="relative flex items-center justify-center w-[220px] h-[185px] sm:w-[320px] sm:h-[270px] select-none">
       <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.45)_0%,rgba(139,92,246,0.18)_50%,transparent_72%)] blur-xl" />
       <svg
         width="320"
@@ -10,7 +10,7 @@ export const HeroMicIllustration: React.FC = () => {
         viewBox="0 0 360 320"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10 drop-shadow-[0_0_28px_rgba(34,211,238,0.28)]"
+        className="w-full h-full relative z-10 drop-shadow-[0_0_28px_rgba(34,211,238,0.28)]"
       >
         <ellipse cx="180" cy="272" rx="115" ry="24" fill="#15123A" fillOpacity="0.85" stroke="#22D3EE" strokeWidth="2" />
         <ellipse cx="180" cy="264" rx="82" ry="16" fill="#1E1B4B" fillOpacity="0.92" stroke="#8B5CF6" strokeWidth="2" />

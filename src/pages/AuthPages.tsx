@@ -148,34 +148,34 @@ export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ m
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0A0822] text-white relative overflow-hidden flex items-center justify-center px-6 py-10">
+    <div className="min-h-[100dvh] w-full bg-[#0A0822] text-white relative overflow-x-hidden flex items-center justify-center px-4 py-6 sm:px-6 sm:py-10">
       {/* Ambient neon glows */}
       <div className="pointer-events-none fixed -top-32 -left-32 w-[620px] h-[620px] rounded-full bg-indigo-600/25 blur-[130px]" />
       <div className="pointer-events-none fixed bottom-0 right-0 w-[560px] h-[560px] rounded-full bg-violet-600/22 blur-[130px]" />
       <div className="pointer-events-none fixed -top-44 left-1/3 w-[420px] h-[420px] rounded-full bg-cyan-500/15 blur-[120px]" />
 
-      <div className="w-full max-w-[1260px] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+      <div className="w-full max-w-[1260px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
         {/* Left Showcase */}
-        <div className="lg:col-span-7 flex flex-col items-center text-center space-y-6">
-          <div className="w-full flex justify-start">
+        <div className="lg:col-span-7 flex flex-col items-center text-center space-y-4 sm:space-y-6 order-2 lg:order-1">
+          <div className="w-full hidden lg:flex justify-start">
             <VoiceLogo />
           </div>
 
-          <div className="space-y-2 pt-2">
-            <h1 className="text-4xl xl:text-[44px] font-extrabold leading-tight tracking-tight text-white">
+          <div className="space-y-2 pt-1 lg:pt-2">
+            <h1 className="text-3xl sm:text-4xl xl:text-[44px] font-extrabold leading-tight tracking-tight text-white">
               Your Intelligent
               <span className="block bg-gradient-to-r from-[#8B5CF6] to-[#22D3EE] bg-clip-text text-transparent">
                 Voice Assistant
               </span>
             </h1>
-            <p className="text-sm font-medium text-[#B4B2DC] tracking-wide">
+            <p className="text-xs sm:text-sm font-medium text-[#B4B2DC] tracking-wide">
               Talk &nbsp;•&nbsp; Ask &nbsp;•&nbsp; Get Things Done
             </p>
           </div>
 
           <HeroMicIllustration />
 
-          <div className="grid grid-cols-3 gap-4 w-full max-w-[540px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-[540px]">
             {[
               { label: 'Natural Conversations', icon: MessageSquare, color: 'text-violet-400 border-violet-500/60 bg-violet-500/15' },
               { label: 'Powered by Gemini AI', icon: Sparkles, color: 'text-cyan-400 border-cyan-500/60 bg-cyan-500/15' },
@@ -195,8 +195,11 @@ export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ m
         </div>
 
         {/* Right Auth Card */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="w-full max-w-[470px] rounded-[22px] bg-[#0F0C2E]/95 border border-[#2D2A6E] shadow-2xl p-8 space-y-5">
+        <div className="lg:col-span-5 flex flex-col items-center gap-5 order-1 lg:order-2">
+          <div className="w-full flex lg:hidden justify-center">
+            <VoiceLogo />
+          </div>
+          <div className="w-full max-w-[470px] rounded-[22px] bg-[#0F0C2E]/95 border border-[#2D2A6E] shadow-2xl p-5 sm:p-8 space-y-5">
             {mode !== 'forgot' && (
               <div className="grid grid-cols-2 border-b border-[#2D2A6E]">
                 <button

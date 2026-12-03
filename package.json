@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n WEB,API -c cyan,magenta \"vite --port 5173\" \"tsx watch server/src/index.ts\"",
-    "dev:frontend": "vite --port 5173",
+    "dev": "concurrently -k -n WEB,API -c cyan,magenta \"vite --host 0.0.0.0 --port 5173\" \"tsx watch server/src/index.ts\"",
+    "dev:frontend": "vite --host 0.0.0.0 --port 5173",
     "dev:backend": "tsx watch server/src/index.ts",
     "build": "tsc -b && tsc -p server/tsconfig.json --noEmit && vite build",
     "test:scenarios": "tsx server/src/scripts/runScenarios.ts",
