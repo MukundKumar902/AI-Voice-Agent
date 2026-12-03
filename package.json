@@ -8,6 +8,7 @@
     "dev:frontend": "vite --port 5173",
     "dev:backend": "tsx watch server/src/index.ts",
     "build": "tsc -b && tsc -p server/tsconfig.json --noEmit && vite build",
+    "test:scenarios": "tsx server/src/scripts/runScenarios.ts",
     "start": "tsx server/src/index.ts",
     "preview": "vite preview"
   },

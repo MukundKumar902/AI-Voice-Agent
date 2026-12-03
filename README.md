@@ -8,10 +8,11 @@
 
 - **Authentication Flow:** Login, Sign Up, Forgot Password, and OAuth endpoints backed by JWT & bcrypt (`server/src/routes/auth.ts`).
 - **Dashboard & Analytics:** Greeting banner, live KPI counters, and interactive `7D / 30D / 90D` Conversation Trends & Language Usage charts.
-- **Live Voice Assistant:** Browser **Web Speech API** mic capture + **Google Gemini AI** (`gemini-2.5-flash` for Free, `gemini-2.5-pro` for Pro) + spoken replies.
-- **Conversation History:** Searchable past conversations saved in the database, audio playback bar, and Pro-gated `.txt` transcript export.
-- **My AI Agents:** Create custom AI personas with personalities, languages (`English (US)` / `Hindi (IN)`), instructions, and Free plan 5-agent enforcement.
-- **User Profile & Pro Upgrade:** Profile management, usage quota bars, **Free vs. Pro** comparison page, Razorpay order creation + HMAC-SHA256 payment & webhook verification.
+- **Live Voice Assistant & Barge-In:** Browser **Web Speech API** mic capture + **Google Gemini AI** + immediate **Barge-In / Interrupt** speech cancellation + Chaos Simulation toggles (`API Timeout`, `Slot Conflict`, `Human Offline`).
+- **TechCare Service Desk (Appointments & Grounded KB):** Deterministic booking, rescheduling, and cancellation workflows with caller identity verification (`phone` + `PIN`), cross-customer access protection, and approved Knowledge Base grounding (`src/pages/AppointmentsPage.tsx`).
+- **MCP Tool Server (`/api/mcp`):** JSON-RPC 2.0 Model Context Protocol endpoint (`tools/list`, `tools/call`) exposing `search_knowledge_base`, `check_available_slots`, `verify_caller`, `book_appointment`, `reschedule_appointment`, `cancel_appointment`, and `escalate_to_human`.
+- **Eval & Self-Improving Voice Agent (`src/pages/QualityLabPage.tsx`):** 10-scenario automated regression suite, live latency & **Cost per Successfully Resolved Call** observability, and human-approved KB self-improvement with 1-click rollback.
+- **Conversation History & Agents:** Searchable past conversations, custom AI personas (`English (US)` / `Hindi (IN)` / Hinglish), and Pro plan upgrades via Razorpay.
 
 ---
 
@@ -43,14 +44,17 @@
      - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
      - `ELEVENLABS_API_KEY` *(optional, for Pro HD voices)*
 4. Set up the database (if using Supabase):
-   - Paste the SQL from `supabase/schema.sql` into **Supabase Dashboard → SQL Editor** and run it.
-5. Start both Frontend (`http://localhost:5173`) and Backend (`http://localhost:4000`):
+   - Paste the SQL from `supabase/schema.sql` (includes `users`, `agents`, `conversations`, `subscriptions`, `appointments`, and `turn_logs`) into **Supabase Dashboard → SQL Editor** and run it.
+5. Start both Frontend (`http://localhost:5173`) and Backend (`http://localhost:4000`, MCP at `/api/mcp`):
    ```bash
    npm run dev
    ```
 
-### Production Build Check
+### Verification & Hackathon Test Suite
 
 ```bash
 npm run build
+npm run test:scenarios
 ```
+
+`npm run test:scenarios` runs all 10 PS-01 evaluation scenarios (KB grounding, zero-hallucination guard, deterministic booking, slot-conflict recovery, reschedule, barge-in guard, Hinglish input, human escalation fallback, API timeout recovery, and cross-customer protection) and prints a Performance & Cost report.
