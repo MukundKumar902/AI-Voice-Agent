@@ -5,7 +5,14 @@ import { VoiceLogo } from '../components/VoiceLogo';
 import { useApp } from '../context/AppContext';
 
 export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ mode }) => {
-  const { navigate, loginAs, showToast } = useApp();
+  const {
+    navigate,
+    loginWithCredentials,
+    signupWithCredentials,
+    oauthLogin,
+    requestPasswordReset,
+    showToast,
+  } = useApp();
   const [name, setName] = useState('Mukund Kumar');
   const [email, setEmail] = useState('mukund@voice.ai');
   const [password, setPassword] = useState('••••••••••••');
@@ -14,11 +21,10 @@ export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ m
   const [remember, setRemember] = useState(true);
   const [agreeTerms, setAgreeTerms] = useState(true);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === 'forgot') {
-      showToast(`Password recovery link sent to ${email}`);
-      navigate('login');
+      await requestPasswordReset(email);
       return;
     }
     if (mode === 'signup') {
@@ -26,10 +32,14 @@ export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ m
         showToast('Please agree to the Terms & Privacy Policy.');
         return;
       }
-      loginAs(name, email);
+      if (confirmPassword && confirmPassword !== password) {
+        showToast('Passwords do not match.');
+        return;
+      }
+      await signupWithCredentials(name, email, password);
       return;
     }
-    loginAs(undefined, email);
+    await loginWithCredentials(email, password);
   };
 
   return (
@@ -280,7 +290,7 @@ export const AuthPages: React.FC<{ mode: 'login' | 'signup' | 'forgot' }> = ({ m
                     <button
                       key={provider}
                       type="button"
-                      onClick={() => loginAs(undefined, email)}
+                      onClick={() => void oauthLogin(provider, email)}
                       className="h-11 rounded-xl bg-[#15123A] border border-[#2D2A6E] hover:border-violet-500 text-xs font-semibold text-white transition cursor-pointer"
                     >
                       {provider}

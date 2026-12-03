@@ -38,9 +38,9 @@ export const AgentsPage: React.FC = () => {
     showToast(`Playing ${voiceStyle} voice preview for "${name}"`);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = addAgent({
+    const res = await addAgent({
       name: name.trim() || 'My Assistant',
       personality,
       language,

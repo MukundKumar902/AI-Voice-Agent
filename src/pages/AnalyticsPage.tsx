@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -13,10 +13,31 @@ import {
 } from 'recharts';
 import { KPICard } from '../components/KPICard';
 import { ANALYTICS_SERIES, LANGUAGE_USAGE } from '../data/mockData';
+import { apiFetch, getAuthToken } from '../lib/api';
 
 export const AnalyticsPage: React.FC = () => {
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('7D');
-  const chartData = ANALYTICS_SERIES[range];
+  const [chartData, setChartData] = useState(ANALYTICS_SERIES['7D']);
+  const [langData, setLangData] = useState(LANGUAGE_USAGE);
+  const [totalCallsLabel, setTotalCallsLabel] = useState('1,248');
+
+  useEffect(() => {
+    setChartData(ANALYTICS_SERIES[range]);
+    setTotalCallsLabel(range === '7D' ? '1,248' : range === '30D' ? '5,310' : '14,890');
+    if (!getAuthToken()) return;
+    void apiFetch<{
+      kpis: { totalCalls: number };
+      series: { day: string; calls: number }[];
+      languageUsage: { name: string; value: number; color: string }[];
+    }>(`/analytics?range=${range}`)
+      .then((res) => {
+        if (res.series?.length) setChartData(res.series);
+        if (res.languageUsage?.length) setLangData(res.languageUsage);
+        if (res.kpis?.totalCalls) setTotalCallsLabel(res.kpis.totalCalls.toLocaleString());
+      })
+      .catch(() => {});
+  }, [range]);
+
   const peak = Math.max(...chartData.map((d) => d.calls));
 
   return (
@@ -48,7 +69,7 @@ export const AnalyticsPage: React.FC = () => {
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KPICard
           title="Total Calls"
-          value={range === '7D' ? '1,248' : range === '30D' ? '5,310' : '14,890'}
+          value={totalCallsLabel}
           delta="↑ +12%"
           accentColor="purple"
         />
@@ -110,7 +131,7 @@ export const AnalyticsPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={LANGUAGE_USAGE}
+                  data={langData}
                   dataKey="value"
                   nameKey="name"
                   cx="50%"
@@ -120,7 +141,7 @@ export const AnalyticsPage: React.FC = () => {
                   paddingAngle={4}
                   stroke="none"
                 >
-                  {LANGUAGE_USAGE.map((entry) => (
+                  {langData.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
@@ -138,7 +159,7 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            {LANGUAGE_USAGE.map((lang) => (
+            {langData.map((lang) => (
               <div key={lang.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2.5">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lang.color }} />

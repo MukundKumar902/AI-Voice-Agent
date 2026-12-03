@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Lock, Pause, Play, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getAuthToken } from '../lib/api';
 
 export const HistoryPage: React.FC = () => {
   const { conversations, user, navigate, showToast, searchQuery } = useApp();
@@ -33,19 +34,33 @@ export const HistoryPage: React.FC = () => {
     return () => clearInterval(id);
   }, [isPlaying, activeConv]);
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!activeConv) return;
     if (user.plan !== 'pro') {
       showToast('Transcript export is a Pro feature. Upgrade to unlock!');
       navigate('pricing');
       return;
     }
-    const content = activeConv.messages
-      .map((m) => `[${m.timestamp}] ${m.sender.toUpperCase()}: ${m.text}`)
-      .join('\n\n');
-    const blob = new Blob([`${activeConv.title}\n${activeConv.dateLabel}\n\n${content}`], {
-      type: 'text/plain;charset=utf-8',
-    });
+
+    let exportText = '';
+    const token = getAuthToken();
+    if (token) {
+      try {
+        const res = await fetch(`/api/conversations/${activeConv.id}/export`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) exportText = await res.text();
+      } catch {}
+    }
+
+    if (!exportText) {
+      const content = activeConv.messages
+        .map((m) => `[${m.timestamp}] ${m.sender.toUpperCase()}: ${m.text}`)
+        .join('\n\n');
+      exportText = `${activeConv.title}\n${activeConv.dateLabel}\n\n${content}`;
+    }
+
+    const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

@@ -11,17 +11,58 @@ const COMPARISON_ROWS = [
 ];
 
 export const PricingPage: React.FC = () => {
-  const { user, setPlan, navigate } = useApp();
+  const { user, setPlan, createBillingOrder, verifyBillingPayment, upgradeWithBilling, navigate, showToast } = useApp();
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [loadingOrder, setLoadingOrder] = useState(false);
 
   const proPrice = billing === 'yearly' ? '₹299' : '₹399';
   const isPro = user.plan === 'pro';
 
-  const handleConfirmPayment = () => {
+  const handleStartUpgrade = async () => {
+    setLoadingOrder(true);
+    try {
+      const order = await createBillingOrder(billing);
+      const Rzp = (window as any).Razorpay;
+      if (order && order.mode === 'live' && order.keyId && Rzp) {
+        const rzp = new Rzp({
+          key: order.keyId,
+          amount: order.amountPaise,
+          currency: order.currency,
+          name: 'Voice.ai',
+          description: `Voice.ai Pro (${billing})`,
+          order_id: order.orderId,
+          prefill: { name: user.name, email: user.email },
+          theme: { color: '#8B5CF6' },
+          handler: async (resp: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            const ok = await verifyBillingPayment({
+              orderId: resp.razorpay_order_id,
+              paymentId: resp.razorpay_payment_id,
+              signature: resp.razorpay_signature,
+            });
+            if (ok) navigate('profile');
+          },
+        });
+        rzp.on('payment.failed', () => {
+          showToast('Payment failed or cancelled.');
+        });
+        rzp.open();
+        return;
+      }
+      setCheckoutOpen(true);
+    } finally {
+      setLoadingOrder(false);
+    }
+  };
+
+  const handleConfirmPayment = async () => {
     setCheckoutOpen(false);
-    setPlan('pro');
-    navigate('profile');
+    const ok = await upgradeWithBilling(billing);
+    if (ok) navigate('profile');
   };
 
   return (
@@ -146,10 +187,11 @@ export const PricingPage: React.FC = () => {
           ) : (
             <button
               type="button"
-              onClick={() => setCheckoutOpen(true)}
-              className="w-fit h-12 px-7 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#4F46E5] hover:opacity-95 text-sm font-semibold text-white flex items-center gap-2 glow-purple cursor-pointer transition"
+              disabled={loadingOrder}
+              onClick={() => void handleStartUpgrade()}
+              className="w-fit h-12 px-7 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#4F46E5] hover:opacity-95 disabled:opacity-60 text-sm font-semibold text-white flex items-center gap-2 glow-purple cursor-pointer transition"
             >
-              <span>Upgrade & Pay Now</span>
+              <span>{loadingOrder ? 'Preparing Checkout...' : 'Upgrade & Pay Now'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}

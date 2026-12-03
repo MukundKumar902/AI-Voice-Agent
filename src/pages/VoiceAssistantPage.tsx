@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, PhoneOff, Send, Settings, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getAuthToken } from '../lib/api';
 import type { ChatMessage } from '../types';
 
 export const VoiceAssistantPage: React.FC = () => {
-  const { navigate, agents, activeAgentId, setActiveAgentId, settings, addConversation, showToast } = useApp();
+  const { user, navigate, agents, activeAgentId, setActiveAgentId, settings, sendVoicePrompt, showToast } = useApp();
   const activeAgent = agents.find((a) => a.id === activeAgentId) ?? agents[0];
 
   const [isListening, setIsListening] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
   const [livePanelOpen, setLivePanelOpen] = useState(true);
   const [textInput, setTextInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -36,7 +38,29 @@ export const VoiceAssistantPage: React.FC = () => {
     };
   }, []);
 
-  const speakReply = (text: string) => {
+  const speakReply = async (text: string) => {
+    const token = getAuthToken();
+    if (user.plan === 'pro' && token) {
+      try {
+        const res = await fetch('/api/voice/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ text }),
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          return;
+        }
+      } catch {}
+    }
+
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
@@ -47,21 +71,7 @@ export const VoiceAssistantPage: React.FC = () => {
     } catch {}
   };
 
-  const generateDemoReply = (prompt: string): string => {
-    const p = prompt.toLowerCase();
-    if (activeAgent.language === 'Hindi (IN)' || p.includes('hindi') || p.includes('kaise') || p.includes('kya')) {
-      return `Bilkul! Main ${activeAgent.name} hoon. Aapne pucha: "${prompt}". Voice.ai me aap mic se ya typing se koi bhi task, code, ya project idea turant pooch sakte hain!`;
-    }
-    if (p.includes('project') || p.includes('hackathon')) {
-      return `Great question! For your project, I recommend structuring Voice.ai with React + TypeScript, real-time Web Speech capture, and Gemini AI routing for fast responses.`;
-    }
-    if (p.includes('pro') || p.includes('upgrade')) {
-      return `With Voice.ai Pro you unlock 25,000+ monthly voice minutes, unlimited custom AI agents, HD neural voices, and 1-click PDF/MP3 transcript exports.`;
-    }
-    return `Got it! As ${activeAgent.name} (${activeAgent.personality}), here's my response to "${prompt}": everything is ready—let me know the next step you'd like to automate.`;
-  };
-
-  const handleUserPrompt = (promptText: string) => {
+  const handleUserPrompt = async (promptText: string) => {
     const trimmed = promptText.trim();
     if (!trimmed) return;
     const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -71,26 +81,27 @@ export const VoiceAssistantPage: React.FC = () => {
       text: trimmed,
       timestamp: nowLabel,
     };
-    const replyText = generateDemoReply(trimmed);
-    const aiMsg: ChatMessage = {
-      id: `a-${Date.now() + 1}`,
-      sender: 'ai',
-      text: replyText,
-      timestamp: nowLabel,
-    };
-    setMessages((prev) => [...prev, userMsg, aiMsg]);
-    speakReply(replyText);
-
-    if (settings.autoSaveTranscripts) {
-      addConversation({
-        id: `conv-${Date.now()}`,
-        title: trimmed.length > 42 ? `${trimmed.slice(0, 42)}...` : trimmed,
-        dateLabel: `Today • ${nowLabel} • 1 min`,
-        timeframe: 'today',
-        duration: '0:14',
-        durationSec: 14,
-        messages: [userMsg, aiMsg],
-      });
+    setMessages((prev) => [...prev, userMsg]);
+    setIsThinking(true);
+    try {
+      const { reply } = await sendVoicePrompt(
+        trimmed,
+        activeAgent.id,
+        messages,
+        settings.autoSaveTranscripts
+      );
+      const aiMsg: ChatMessage = {
+        id: `a-${Date.now() + 1}`,
+        sender: 'ai',
+        text: reply,
+        timestamp: nowLabel,
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+      speakReply(reply);
+    } catch {
+      // Handled inside sendVoicePrompt (e.g. quota upgrade redirect)
+    } finally {
+      setIsThinking(false);
     }
   };
 
@@ -154,7 +165,7 @@ export const VoiceAssistantPage: React.FC = () => {
         <div className="w-full flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/25 border border-violet-500/60 text-xs font-semibold text-violet-200">
             <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-cyan-400 animate-ping' : 'bg-violet-400'}`} />
-            <span>{isListening ? 'Listening...' : 'Ready to Listen'}</span>
+            <span>{isListening ? 'Listening...' : isThinking ? 'Thinking...' : 'Ready to Listen'}</span>
           </div>
 
           <select

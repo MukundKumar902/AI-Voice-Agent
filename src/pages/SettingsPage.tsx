@@ -4,10 +4,11 @@ import { ToggleSwitch } from '../components/ToggleSwitch';
 import { useApp } from '../context/AppContext';
 
 export const SettingsPage: React.FC = () => {
-  const { settings, updateSettings, showToast, addActivity } = useApp();
+  const { settings, updateSettings, saveSettingsToServer, showToast, addActivity } = useApp();
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    await saveSettingsToServer();
     addActivity('Updated audio & privacy preferences', 'Saved', 'info');
     showToast('Settings preferences saved!');
   };
