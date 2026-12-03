@@ -1,94 +1,56 @@
-# Voice.ai — Intelligent Voice Assistant (Frontend)
+# Voice.ai — Intelligent Voice Assistant (Full-Stack)
 
-**Voice.ai** is a modern, dark-neon desktop web application UI for an AI-powered voice assistant. Built with React, TypeScript, Vite, and Tailwind CSS, it includes complete authentication screens, a live browser voice assistant, conversation history, custom AI agent creation, analytics charts, settings, user profile, and a Free vs. Pro upgrade flow.
+**Voice.ai** is a modern, dark-neon desktop web application for an AI-powered voice assistant. It includes a React + TypeScript + Tailwind CSS frontend and an Express + TypeScript backend supporting **Supabase (PostgreSQL)**, **Google Gemini AI**, **Razorpay Subscriptions**, and optional **ElevenLabs HD Voices**.
 
 ---
 
 ## Features
 
-- **Authentication Flow:** Login, Sign Up, and Forgot Password pages with password visibility toggle and demo social login buttons.
-- **Dashboard:** Personalized greeting banner, 4 KPI metric cards, quick "Start Talking" card, and recent activity feed.
-- **Live Voice Assistant:** Uses the browser's built-in **Web Speech API** (`SpeechRecognition` & `speechSynthesis`) for microphone input and spoken AI replies (works best in Chrome or Edge), plus a typed chat fallback and animated equalizer orb.
-- **Conversation History:** Searchable past conversations, timeframe filter (`All Time`, `Today`, `This Week`), transcript viewer, audio playback bar, and `.txt` transcript export (unlocked on Pro).
-- **My AI Agents:** Create and switch between custom AI personas with selectable avatars, personalities, languages (`English (US)` / `Hindi (IN)`), instructions, voice preview, and Free plan limit (`5` agents).
-- **Analytics Overview:** Interactive `7D`, `30D`, and `90D` usage trends area chart and language usage donut chart powered by Recharts.
-- **Settings:** Audio input/output device selectors, speech rate slider, and persistent toggle switches saved in `localStorage`.
-- **User Profile & Pro Upgrade:** Profile page with usage progress bars, a **Free vs. Pro** pricing comparison page, and a demo checkout modal that unlocks Pro features (`25,000+` voice minutes, unlimited agents, `50 GB` storage, and transcript export).
+- **Authentication Flow:** Login, Sign Up, Forgot Password, and OAuth endpoints backed by JWT & bcrypt (`server/src/routes/auth.ts`).
+- **Dashboard & Analytics:** Greeting banner, live KPI counters, and interactive `7D / 30D / 90D` Conversation Trends & Language Usage charts.
+- **Live Voice Assistant:** Browser **Web Speech API** mic capture + **Google Gemini AI** (`gemini-2.5-flash` for Free, `gemini-2.5-pro` for Pro) + spoken replies.
+- **Conversation History:** Searchable past conversations saved in the database, audio playback bar, and Pro-gated `.txt` transcript export.
+- **My AI Agents:** Create custom AI personas with personalities, languages (`English (US)` / `Hindi (IN)`), instructions, and Free plan 5-agent enforcement.
+- **User Profile & Pro Upgrade:** Profile management, usage quota bars, **Free vs. Pro** comparison page, Razorpay order creation + HMAC-SHA256 payment & webhook verification.
 
 ---
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript
-- **Build Tool:** Vite 6
-- **Styling:** Tailwind CSS v4
-- **Icons:** Lucide React
-- **Charts:** Recharts
-- **State & Storage:** React Context API + Browser `localStorage`
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide React, Recharts
+- **Backend:** Node.js, Express 4, TypeScript (`tsx`)
+- **Database:** Supabase PostgreSQL (`supabase/schema.sql`) with automatic local JSON fallback (`server/data/db.json`) when Supabase keys are not set
+- **AI & Voice:** Google Gemini API (`@google/genai`), Browser Web Speech API, optional ElevenLabs TTS
+- **Billing:** Razorpay (`razorpay`) + Webhook signature verification
 
 ---
 
-## Project Structure
+## Quick Setup (Windows / PC)
 
-```text
-AI Voice Agent/
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── README.md
-└── src/
-    ├── App.tsx
-    ├── main.tsx
-    ├── index.css
-    ├── types.ts
-    ├── context/
-    │   └── AppContext.tsx
-    ├── data/
-    │   └── mockData.ts
-    ├── components/
-    │   ├── AppShell.tsx
-    │   ├── HeroMicIllustration.tsx
-    │   ├── KPICard.tsx
-    │   ├── RobotAvatarIllustration.tsx
-    │   ├── Sidebar.tsx
-    │   ├── ToggleSwitch.tsx
-    │   ├── Topbar.tsx
-    │   └── VoiceLogo.tsx
-    └── pages/
-        ├── AgentsPage.tsx
-        ├── AnalyticsPage.tsx
-        ├── AuthPages.tsx
-        ├── DashboardPage.tsx
-        ├── HistoryPage.tsx
-        ├── PricingPage.tsx
-        ├── ProfilePage.tsx
-        ├── SettingsPage.tsx
-        └── VoiceAssistantPage.tsx
-```
-
----
-
-## How to Run Locally (Windows / PC)
-
-1. Open a terminal inside the project folder (`AI Voice Agent`):
+1. Open the project folder:
    ```bash
    cd "C:\Users\mukund kumar\Desktop\AI Voice Agent"
    ```
-2. Install dependencies (first time only):
+2. Install dependencies:
    ```bash
    npm install
    ```
-3. Start the development server:
+3. Configure environment variables:
+   - Copy `.env.example` to `.env`
+   - Add your API keys:
+     - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+     - `GEMINI_API_KEY`
+     - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+     - `ELEVENLABS_API_KEY` *(optional, for Pro HD voices)*
+4. Set up the database (if using Supabase):
+   - Paste the SQL from `supabase/schema.sql` into **Supabase Dashboard → SQL Editor** and run it.
+5. Start both Frontend (`http://localhost:5173`) and Backend (`http://localhost:4000`):
    ```bash
    npm run dev
    ```
-4. Open the local URL shown in the terminal (by default `http://localhost:5173/`) in Chrome or Edge.
 
-### Build for Production
+### Production Build Check
 
 ```bash
 npm run build
 ```
-
-This runs TypeScript type-checking (`tsc -b`) and generates optimized static files in the `dist/` folder.
