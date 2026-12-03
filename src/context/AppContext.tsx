@@ -12,10 +12,12 @@ import type {
   AIAgent,
   ActivityEntry,
   AppSettings,
+  ChaosFlags,
   ChatMessage,
   ConversationItem,
   PlanTier,
   ScreenId,
+  ToolTraceItem,
   UserProfile,
 } from '../types';
 
@@ -41,8 +43,15 @@ interface AppContextValue {
     prompt: string,
     agentId: string,
     history: ChatMessage[],
-    saveTranscript: boolean
-  ) => Promise<{ reply: string; model?: string }>;
+    saveTranscript: boolean,
+    chaos?: ChaosFlags
+  ) => Promise<{
+    reply: string;
+    model?: string;
+    latencyMs?: number;
+    costUsd?: number;
+    toolTrace?: ToolTraceItem[];
+  }>;
   agents: AIAgent[];
   activeAgentId: string;
   setActiveAgentId: (id: string) => void;
@@ -57,8 +66,19 @@ interface AppContextValue {
   toast: string | null;
   showToast: (msg: string) => void;
   loginWithCredentials: (email: string, password: string) => Promise<void>;
-  signupWithCredentials: (name: string, email: string, password: string) => Promise<void>;
-  oauthLogin: (provider: string, email?: string) => Promise<void>;
+  signupWithCredentials: (name: string, email: string, password: string, avatarUrl?: string) => Promise<void>;
+  requestOAuthChallenge: (
+    provider: 'google' | 'github',
+    email: string,
+    name?: string
+  ) => Promise<{
+    challengeId: string;
+    provider: 'google' | 'github';
+    maskedEmail: string;
+    expiresInSec: number;
+    verificationCode: string;
+  } | null>;
+  verifyOAuthChallenge: (challengeId: string, code: string) => Promise<boolean>;
   requestPasswordReset: (email: string) => Promise<void>;
   logout: () => void;
 }
@@ -103,7 +123,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setAgents(agentsRes.agents);
         setActiveAgentId(agentsRes.agents[0].id);
       }
-      if (convsRes.conversations?.length) setConversations(convsRes.conversations);
+      if (Array.isArray(convsRes.conversations)) setConversations(convsRes.conversations);
       if (settingsRes.settings) setSettings(settingsRes.settings);
     } catch {
       // Keep local fallback cleanly if server is offline or token invalid
@@ -147,7 +167,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       navigate('dashboard');
       showToast(`Welcome back, ${res.user.name}!`);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      if (err instanceof ApiError) {
         showToast(err.message);
         return;
       }
@@ -158,11 +178,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const signupWithCredentials = async (name: string, email: string, password: string) => {
+  const signupWithCredentials = async (name: string, email: string, password: string, avatarUrl?: string) => {
     try {
       const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/signup', {
         method: 'POST',
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, avatarUrl }),
       });
       setAuthToken(res.token);
       setUser(res.user);
@@ -170,30 +190,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       navigate('dashboard');
       showToast(`Account created! Welcome, ${res.user.name}.`);
     } catch (err) {
-      if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
+      if (err instanceof ApiError) {
         showToast(err.message);
         return;
       }
-      setUser((prev) => ({ ...prev, name: name.trim() || prev.name, email: email.trim() || prev.email }));
+      setUser((prev) => ({
+        ...prev,
+        name: name.trim() || prev.name,
+        email: email.trim() || prev.email,
+        avatarUrl: avatarUrl || prev.avatarUrl || '',
+      }));
       navigate('dashboard');
       showToast('Account created (Offline Demo Mode)');
     }
   };
 
-  const oauthLogin = async (provider: string, email?: string) => {
+  const requestOAuthChallenge = async (provider: 'google' | 'github', email: string, name?: string) => {
     try {
-      const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/oauth', {
+      return await apiFetch<{
+        challengeId: string;
+        provider: 'google' | 'github';
+        maskedEmail: string;
+        expiresInSec: number;
+        verificationCode: string;
+      }>('/auth/oauth/challenge', {
         method: 'POST',
-        body: JSON.stringify({ provider, email }),
+        body: JSON.stringify({ provider, email, name }),
+      });
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : `Could not start ${provider} verification.`);
+      return null;
+    }
+  };
+
+  const verifyOAuthChallenge = async (challengeId: string, code: string) => {
+    try {
+      const res = await apiFetch<{ token: string; user: UserProfile; verifiedProvider: string }>('/auth/oauth/verify', {
+        method: 'POST',
+        body: JSON.stringify({ challengeId, code }),
       });
       setAuthToken(res.token);
       setUser(res.user);
       await syncWorkspaceFromServer();
       navigate('dashboard');
-      showToast(`Signed in with ${provider}!`);
-    } catch {
-      navigate('dashboard');
-      showToast(`Signed in with ${provider} (Demo Mode)`);
+      const label = res.verifiedProvider === 'github' ? 'GitHub' : 'Google';
+      showToast(`${label} verified! Signed in as ${res.user.email}.`);
+      return true;
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Verification failed.');
+      return false;
     }
   };
 
@@ -212,6 +257,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const logout = () => {
     setAuthToken(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    setUser({
+      ...INITIAL_USER,
+      name: 'Guest User',
+      email: '',
+      avatarUrl: '',
+      voiceMinutesUsed: 0,
+      storageUsedGb: 0.1,
+    });
+    setConversations([]);
+    setActivities([]);
     navigate('login');
     showToast('Signed out of Voice.ai');
   };
@@ -307,13 +365,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     prompt: string,
     agentId: string,
     history: ChatMessage[],
-    saveTranscript: boolean
-  ): Promise<{ reply: string; model?: string }> => {
+    saveTranscript: boolean,
+    chaos?: ChaosFlags
+  ): Promise<{
+    reply: string;
+    model?: string;
+    latencyMs?: number;
+    costUsd?: number;
+    toolTrace?: ToolTraceItem[];
+  }> => {
     if (getAuthToken()) {
       try {
         const res = await apiFetch<{
           reply: string;
           model: string;
+          latencyMs?: number;
+          costUsd?: number;
+          toolTrace?: ToolTraceItem[];
           voiceMinutesUsed: number;
           conversation: ConversationItem | null;
         }>('/voice/chat', {
@@ -323,6 +391,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             agentId,
             history: history.map((m) => ({ sender: m.sender, text: m.text })),
             saveTranscript,
+            chaos,
           }),
         });
         setUser((prev) => ({ ...prev, voiceMinutesUsed: res.voiceMinutesUsed }));
@@ -330,7 +399,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setConversations((prev) => [res.conversation!, ...prev]);
           addActivity(`New conversation: ${res.conversation.title}`, 'Completed', 'success');
         }
-        return { reply: res.reply, model: res.model };
+        return {
+          reply: res.reply,
+          model: res.model,
+          latencyMs: res.latencyMs,
+          costUsd: res.costUsd,
+          toolTrace: res.toolTrace,
+        };
       } catch (err) {
         if (err instanceof ApiError && err.upgradeRequired) {
           showToast(err.message);
@@ -425,7 +500,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast,
         loginWithCredentials,
         signupWithCredentials,
-        oauthLogin,
+        requestOAuthChallenge,
+        verifyOAuthChallenge,
         requestPasswordReset,
         logout,
       }}

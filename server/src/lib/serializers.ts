@@ -6,12 +6,16 @@ export function serializeUser(u: DBUser) {
     name: u.name,
     email: u.email,
     bio: u.bio,
+    avatarUrl: u.avatar_url || '',
     plan: u.plan,
     memberSince: 'Dec 2026',
     validUntil: u.valid_until,
     voiceMinutesUsed: u.voice_minutes_used,
     storageUsedGb: Number(u.storage_used_gb),
-    connectedAccounts: u.connected_accounts,
+    connectedAccounts: {
+      google: Boolean(u.connected_accounts?.google),
+      github: Boolean(u.connected_accounts?.github),
+    },
   };
 }
 
@@ -60,5 +64,7 @@ export function serializeSettings(s: DBSettings) {
     noiseSuppression: s.noise_suppression,
     desktopNotifications: s.desktop_notifications,
     usageTelemetry: s.usage_telemetry,
+    theme: s.theme || 'midnight-neon',
+    preferredVoice: s.preferred_voice || '',
   };
 }

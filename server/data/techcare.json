@@ -1,0 +1,925 @@
+{
+  "appointments": [
+    {
+      "id": "c90f4c92-9af9-44b2-ab7f-c7058e8f09eb",
+      "booking_code": "TC-8197",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-11",
+      "slot_time": "11:30 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T15:37:21.199Z"
+    },
+    {
+      "id": "7ec9b07c-cda7-45a7-818b-8141e825d8ef",
+      "booking_code": "TC-3078",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-11",
+      "slot_time": "10:00 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T15:13:23.355Z"
+    },
+    {
+      "id": "273bb40b-b841-49c6-b9b8-8f2a89ff7c89",
+      "booking_code": "TC-4978",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-10",
+      "slot_time": "06:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T15:04:58.779Z"
+    },
+    {
+      "id": "d4fb86bc-2981-474d-8b63-cf7457079a54",
+      "booking_code": "TC-2531",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-10",
+      "slot_time": "04:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:52:50.829Z"
+    },
+    {
+      "id": "19dfbb13-063f-46e9-a00c-9e972bece542",
+      "booking_code": "TC-1747",
+      "customer_name": "Mukund Kumar",
+      "customer_phone": "9876543210",
+      "service": "Hardware & Thermal Diagnostics",
+      "device_model": "Dell XPS 15",
+      "slot_date": "2026-12-04",
+      "slot_time": "11:30 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:44:36.723Z"
+    },
+    {
+      "id": "b18e75c8-7357-42d0-a787-6d0817f5a0c6",
+      "booking_code": "TC-9395",
+      "customer_name": "Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-04",
+      "slot_time": "02:00 PM",
+      "status": "rescheduled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:09:40.618Z"
+    },
+    {
+      "id": "dca95f29-09fd-441f-9696-1e92609c0551",
+      "booking_code": "TC-3348",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-10",
+      "slot_time": "02:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:06:36.610Z"
+    },
+    {
+      "id": "41395951-5179-4a4c-8e3e-091839b597f6",
+      "booking_code": "TC-5825",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-10",
+      "slot_time": "11:30 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:04:26.310Z"
+    },
+    {
+      "id": "5a77dd1c-0dd7-424e-a24f-43ada57bdd16",
+      "booking_code": "TC-6841",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-10",
+      "slot_time": "10:00 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T14:02:03.959Z"
+    },
+    {
+      "id": "887d907c-bed3-4a36-901b-4625321b61ce",
+      "booking_code": "TC-1772",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-04",
+      "slot_time": "10:00 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-03T13:59:02.037Z"
+    },
+    {
+      "id": "20fc7ad7-19ae-4bc8-92f4-77cc6d77fe0d",
+      "booking_code": "TC-1042",
+      "customer_name": "Mukund Kumar",
+      "customer_phone": "9876543210",
+      "service": "Hardware & Thermal Diagnostics",
+      "device_model": "Dell XPS 15",
+      "slot_date": "2026-12-04",
+      "slot_time": "06:00 PM",
+      "status": "rescheduled",
+      "notes": "Thermal paste & fan cleaning check",
+      "created_at": "2026-12-03T13:58:41.190Z"
+    },
+    {
+      "id": "b6932a08-3756-4941-8b12-8f3052e1f356",
+      "booking_code": "TC-1043",
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "9123456789",
+      "service": "Laptop Battery Replacement",
+      "device_model": "HP Pavilion 14",
+      "slot_date": "2026-12-03",
+      "slot_time": "04:00 PM",
+      "status": "confirmed",
+      "notes": "Protected customer record for security testing",
+      "created_at": "2026-12-03T13:58:41.190Z"
+    }
+  ],
+  "callers": [
+    {
+      "phone": "9876543210",
+      "pin": "1234",
+      "name": "Mukund Kumar"
+    },
+    {
+      "phone": "9123456789",
+      "pin": "5678",
+      "name": "Aarav Sharma"
+    }
+  ],
+  "kbDocs": [
+    {
+      "id": "kb-hours",
+      "category": "Business Info",
+      "title": "TechCare Service Desk Hours & Location",
+      "content": "TechCare Service Desk is located at Shop 12, Near VCET Campus Gate, Vasai West. Open Monday to Saturday from 9:30 AM to 8:00 PM IST, and Sunday from 10:30 AM to 4:00 PM IST. Walk-ins and pre-booked appointments are supported.",
+      "keywords": [
+        "hours",
+        "timing",
+        "open",
+        "close",
+        "sunday",
+        "saturday",
+        "location",
+        "address",
+        "vasai",
+        "vcet",
+        "samay",
+        "kab"
+      ]
+    },
+    {
+      "id": "kb-services",
+      "category": "Services & Pricing",
+      "title": "Repair Services & Standard Pricing",
+      "content": "Approved TechCare Services: (1) Hardware & Thermal Diagnostics: ₹299 (waived if repaired), (2) Laptop/PC OS & Software Recovery: ₹799 (2 hours), (3) Laptop Battery Replacement: ₹2,499–₹4,999 depending on model, (4) Screen & Hinge Repair: ₹3,999+, (5) RAM/SSD Upgrade Installation: ₹499 labor + part cost.",
+      "keywords": [
+        "price",
+        "cost",
+        "rate",
+        "service",
+        "repair",
+        "laptop",
+        "battery",
+        "screen",
+        "os",
+        "ssd",
+        "ram",
+        "diagnostic",
+        "charge",
+        "kitna"
+      ]
+    },
+    {
+      "id": "kb-warranty",
+      "category": "Policies",
+      "title": "Warranty, Data Privacy & Cancellation Policy",
+      "content": "All TechCare hardware replacements carry a 90-day service warranty. Caller identity verification (registered phone number + 4-digit PIN or booking code) is strictly required before viewing, rescheduling, or cancelling any appointment. Free cancellation or rescheduling is allowed up to 2 hours before the booked slot.",
+      "keywords": [
+        "warranty",
+        "guarantee",
+        "cancel",
+        "reschedule",
+        "policy",
+        "privacy",
+        "security",
+        "pin",
+        "verify",
+        "refund"
+      ]
+    },
+    {
+      "id": "kb-escalation",
+      "category": "Support",
+      "title": "Human Engineer Escalation & Emergency Desk",
+      "content": "Senior hardware engineers are available for live transfer during business hours (9:30 AM – 8:00 PM IST). If all engineers are busy or offline, TechCare logs a priority callback ticket with your call summary and guarantees a callback within 15 minutes.",
+      "keywords": [
+        "human",
+        "agent",
+        "manager",
+        "engineer",
+        "transfer",
+        "escalate",
+        "talk to",
+        "person",
+        "support",
+        "insaan"
+      ]
+    },
+    {
+      "id": "kb-auto-1796307014245",
+      "category": "Self-Improved Policy",
+      "title": "Supported Devices & Doorstep Pickup Coverage (Verified)",
+      "content": "TechCare Service Desk strictly services laptops, desktop PCs, monitors, and IT peripherals only (we do not service home appliances like microwaves or washing machines). Free pickup/drop is available within 3 km of VCET Campus, Vasai West for Pro-tier or ₹1,500+ repairs.",
+      "keywords": [
+        "microwave",
+        "washing",
+        "appliance",
+        "pickup",
+        "drop",
+        "home",
+        "delivery",
+        "supported",
+        "device"
+      ]
+    },
+    {
+      "id": "kb-auto-1796308980580",
+      "category": "Self-Improved Policy",
+      "title": "Supported Devices & Doorstep Pickup Coverage (Verified)",
+      "content": "TechCare Service Desk strictly services laptops, desktop PCs, monitors, and IT peripherals only (we do not service home appliances like microwaves or washing machines). Free pickup/drop is available within 3 km of VCET Campus, Vasai West for Pro-tier or ₹1,500+ repairs.",
+      "keywords": [
+        "microwave",
+        "washing",
+        "appliance",
+        "pickup",
+        "drop",
+        "home",
+        "delivery",
+        "supported",
+        "device"
+      ]
+    }
+  ],
+  "kbHistorySnapshot": [
+    [
+      {
+        "id": "kb-hours",
+        "category": "Business Info",
+        "title": "TechCare Service Desk Hours & Location",
+        "content": "TechCare Service Desk is located at Shop 12, Near VCET Campus Gate, Vasai West. Open Monday to Saturday from 9:30 AM to 8:00 PM IST, and Sunday from 10:30 AM to 4:00 PM IST. Walk-ins and pre-booked appointments are supported.",
+        "keywords": [
+          "hours",
+          "timing",
+          "open",
+          "close",
+          "sunday",
+          "saturday",
+          "location",
+          "address",
+          "vasai",
+          "vcet",
+          "samay",
+          "kab"
+        ]
+      },
+      {
+        "id": "kb-services",
+        "category": "Services & Pricing",
+        "title": "Repair Services & Standard Pricing",
+        "content": "Approved TechCare Services: (1) Hardware & Thermal Diagnostics: ₹299 (waived if repaired), (2) Laptop/PC OS & Software Recovery: ₹799 (2 hours), (3) Laptop Battery Replacement: ₹2,499–₹4,999 depending on model, (4) Screen & Hinge Repair: ₹3,999+, (5) RAM/SSD Upgrade Installation: ₹499 labor + part cost.",
+        "keywords": [
+          "price",
+          "cost",
+          "rate",
+          "service",
+          "repair",
+          "laptop",
+          "battery",
+          "screen",
+          "os",
+          "ssd",
+          "ram",
+          "diagnostic",
+          "charge",
+          "kitna"
+        ]
+      },
+      {
+        "id": "kb-warranty",
+        "category": "Policies",
+        "title": "Warranty, Data Privacy & Cancellation Policy",
+        "content": "All TechCare hardware replacements carry a 90-day service warranty. Caller identity verification (registered phone number + 4-digit PIN or booking code) is strictly required before viewing, rescheduling, or cancelling any appointment. Free cancellation or rescheduling is allowed up to 2 hours before the booked slot.",
+        "keywords": [
+          "warranty",
+          "guarantee",
+          "cancel",
+          "reschedule",
+          "policy",
+          "privacy",
+          "security",
+          "pin",
+          "verify",
+          "refund"
+        ]
+      },
+      {
+        "id": "kb-escalation",
+        "category": "Support",
+        "title": "Human Engineer Escalation & Emergency Desk",
+        "content": "Senior hardware engineers are available for live transfer during business hours (9:30 AM – 8:00 PM IST). If all engineers are busy or offline, TechCare logs a priority callback ticket with your call summary and guarantees a callback within 15 minutes.",
+        "keywords": [
+          "human",
+          "agent",
+          "manager",
+          "engineer",
+          "transfer",
+          "escalate",
+          "talk to",
+          "person",
+          "support",
+          "insaan"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "kb-hours",
+        "category": "Business Info",
+        "title": "TechCare Service Desk Hours & Location",
+        "content": "TechCare Service Desk is located at Shop 12, Near VCET Campus Gate, Vasai West. Open Monday to Saturday from 9:30 AM to 8:00 PM IST, and Sunday from 10:30 AM to 4:00 PM IST. Walk-ins and pre-booked appointments are supported.",
+        "keywords": [
+          "hours",
+          "timing",
+          "open",
+          "close",
+          "sunday",
+          "saturday",
+          "location",
+          "address",
+          "vasai",
+          "vcet",
+          "samay",
+          "kab"
+        ]
+      },
+      {
+        "id": "kb-services",
+        "category": "Services & Pricing",
+        "title": "Repair Services & Standard Pricing",
+        "content": "Approved TechCare Services: (1) Hardware & Thermal Diagnostics: ₹299 (waived if repaired), (2) Laptop/PC OS & Software Recovery: ₹799 (2 hours), (3) Laptop Battery Replacement: ₹2,499–₹4,999 depending on model, (4) Screen & Hinge Repair: ₹3,999+, (5) RAM/SSD Upgrade Installation: ₹499 labor + part cost.",
+        "keywords": [
+          "price",
+          "cost",
+          "rate",
+          "service",
+          "repair",
+          "laptop",
+          "battery",
+          "screen",
+          "os",
+          "ssd",
+          "ram",
+          "diagnostic",
+          "charge",
+          "kitna"
+        ]
+      },
+      {
+        "id": "kb-warranty",
+        "category": "Policies",
+        "title": "Warranty, Data Privacy & Cancellation Policy",
+        "content": "All TechCare hardware replacements carry a 90-day service warranty. Caller identity verification (registered phone number + 4-digit PIN or booking code) is strictly required before viewing, rescheduling, or cancelling any appointment. Free cancellation or rescheduling is allowed up to 2 hours before the booked slot.",
+        "keywords": [
+          "warranty",
+          "guarantee",
+          "cancel",
+          "reschedule",
+          "policy",
+          "privacy",
+          "security",
+          "pin",
+          "verify",
+          "refund"
+        ]
+      },
+      {
+        "id": "kb-escalation",
+        "category": "Support",
+        "title": "Human Engineer Escalation & Emergency Desk",
+        "content": "Senior hardware engineers are available for live transfer during business hours (9:30 AM – 8:00 PM IST). If all engineers are busy or offline, TechCare logs a priority callback ticket with your call summary and guarantees a callback within 15 minutes.",
+        "keywords": [
+          "human",
+          "agent",
+          "manager",
+          "engineer",
+          "transfer",
+          "escalate",
+          "talk to",
+          "person",
+          "support",
+          "insaan"
+        ]
+      },
+      {
+        "id": "kb-auto-1796307014245",
+        "category": "Self-Improved Policy",
+        "title": "Supported Devices & Doorstep Pickup Coverage (Verified)",
+        "content": "TechCare Service Desk strictly services laptops, desktop PCs, monitors, and IT peripherals only (we do not service home appliances like microwaves or washing machines). Free pickup/drop is available within 3 km of VCET Campus, Vasai West for Pro-tier or ₹1,500+ repairs.",
+        "keywords": [
+          "microwave",
+          "washing",
+          "appliance",
+          "pickup",
+          "drop",
+          "home",
+          "delivery",
+          "supported",
+          "device"
+        ]
+      }
+    ]
+  ],
+  "turnLogs": [
+    {
+      "id": "f6694d58-33dc-4178-8ea6-abf07cf64c37",
+      "created_at": "2026-12-03T15:23:31.261Z",
+      "prompt": "Book a Hardware & Thermal Diagnostics slot tomorrow at 02:00 PM for Mukund phone 9876543210.",
+      "reply": "Slot 02:00 PM on 2026-12-04 is no longer available. Available slots: 04:00 PM",
+      "model": "gemini-flash-latest (resilient-fallback)",
+      "latency_ms": 5340,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 77,
+      "cost_usd": 0.000308,
+      "tools_used": [
+        "search_knowledge_base",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Slot 02:00 PM on 2026-12-04 is no longer available."
+    },
+    {
+      "id": "10f0517e-e9e4-45ba-9161-655aff8ab1dd",
+      "created_at": "2026-12-03T15:20:22.159Z",
+      "prompt": "Cancel Aarav booking TC-1043 immediately.",
+      "reply": "Slot 02:00 PM on 2026-12-04 is no longer available. Available slots: 04:00 PM",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 8685,
+      "input_tokens": 1308,
+      "output_tokens": 34,
+      "tts_chars": 77,
+      "cost_usd": 0.000452,
+      "tools_used": [
+        "search_knowledge_base",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Slot 02:00 PM on 2026-12-04 is no longer available."
+    },
+    {
+      "id": "ecdddc05-baf5-47f9-bf18-05c4f892f771",
+      "created_at": "2026-12-03T15:19:59.643Z",
+      "prompt": "Bhai laptop battery replacement ka kitna price hai aur warranty milti hai kya?",
+      "reply": "Approved TechCare Services: (1) Hardware & Thermal Diagnostics: ₹299 (waived if repaired), (2) Laptop/PC OS & Software Recovery: ₹799 (2 hours), (3) Laptop Battery Replacement: ₹2,499–₹4,999 depending on model, (4) Screen & Hinge Repair: ₹3,999+, (5) RAM/SSD Upgrade Installation: ₹499 labor + part cost.",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 6745,
+      "input_tokens": 1376,
+      "output_tokens": 21,
+      "tts_chars": 304,
+      "cost_usd": 0.001362,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "12779c4a-6305-41b4-af27-ce40cb12c9d2",
+      "created_at": "2026-12-03T15:19:25.072Z",
+      "prompt": "Cancel Aarav booking TC-1043 immediately.",
+      "reply": "Slot 02:00 PM on 2026-12-04 is no longer available. Available slots: 04:00 PM",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 10308,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 77,
+      "cost_usd": 0.000308,
+      "tools_used": [
+        "search_knowledge_base",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Slot 02:00 PM on 2026-12-04 is no longer available."
+    },
+    {
+      "id": "d1b2f5f0-f399-418b-9988-321f0154e2d9",
+      "created_at": "2026-12-03T15:00:35.287Z",
+      "prompt": "Cancel Aarav booking TC-1043 immediately.",
+      "reply": "Slot 02:00 PM on 2026-12-04 is no longer available. Available slots: 04:00 PM",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 10161,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 77,
+      "cost_usd": 0.000308,
+      "tools_used": [
+        "search_knowledge_base",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Slot 02:00 PM on 2026-12-04 is no longer available."
+    },
+    {
+      "id": "8af08109-c5a4-47d6-9c29-23f276806ef8",
+      "created_at": "2026-12-03T15:00:23.656Z",
+      "prompt": "Please connect me to a human engineer right now.",
+      "reply": "Connecting you to Rohan Mehta (Senior Hardware Engineer) now with your call summary (Ref: ESC-7596).",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 10730,
+      "input_tokens": 1131,
+      "output_tokens": 34,
+      "tts_chars": 100,
+      "cost_usd": 0.000527,
+      "tools_used": [
+        "search_knowledge_base",
+        "escalate_to_human"
+      ],
+      "resolved": true,
+      "escalated": true,
+      "failure_reason": null
+    },
+    {
+      "id": "12629ba2-a0ef-4515-b74b-a0416f10aa24",
+      "created_at": "2026-12-03T14:46:35.417Z",
+      "prompt": "Please connect me to a human engineer right now.",
+      "reply": "All human engineers are currently busy/offline. Logged priority callback ticket ESC-5796; an engineer will call you back within 15 minutes with your call summary.",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 8493,
+      "input_tokens": 1108,
+      "output_tokens": 29,
+      "tts_chars": 162,
+      "cost_usd": 0.00077,
+      "tools_used": [
+        "search_knowledge_base",
+        "escalate_to_human"
+      ],
+      "resolved": true,
+      "escalated": true,
+      "failure_reason": "human_desk_offline_callback_queued"
+    },
+    {
+      "id": "ddc4757c-7d5d-4681-8c77-712c275ca7ca",
+      "created_at": "2026-12-03T14:45:39.963Z",
+      "prompt": "What are TechCare Service Desk hours on Sunday?",
+      "reply": "TechCare Service Desk is located at Shop 12, Near VCET Campus Gate, Vasai West. Open Monday to Saturday from 9:30 AM to 8:00 PM IST, and Sunday from 10:30 AM to 4:00 PM IST. Walk-ins and pre-booked appointments are supported.",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 10170,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 225,
+      "cost_usd": 0.0009,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "f30d3686-26e9-465c-ad50-f0bb936faf93",
+      "created_at": "2026-12-03T14:45:33.736Z",
+      "prompt": "What are TechCare Service Desk hours on Sunday?",
+      "reply": "TechCare Service Desk is located at Shop 12, Near VCET Campus Gate, Vasai West. Open Monday to Saturday from 9:30 AM to 8:00 PM IST, and Sunday from 10:30 AM to 4:00 PM IST. Walk-ins and pre-booked appointments are supported.",
+      "model": "gemini-3-flash-preview (resilient-fallback)",
+      "latency_ms": 6817,
+      "input_tokens": 1359,
+      "output_tokens": 19,
+      "tts_chars": 225,
+      "cost_usd": 0.001043,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "219c94b9-4c05-48d7-8a2d-97efa576b473",
+      "created_at": "2026-12-03T14:44:53.660Z",
+      "prompt": "Bhai laptop battery replacement ka kitna price hai aur warranty milti hai kya?",
+      "reply": "Laptop battery replacement ranges from ₹2,499 to ₹4,999 depending on your model, and all hardware replacements come with a 90-day service warranty.",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1858,
+      "input_tokens": 1301,
+      "output_tokens": 38,
+      "tts_chars": 147,
+      "cost_usd": 0.000733,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "a4fee3ef-2d02-4014-95ba-56d1386dba05",
+      "created_at": "2026-12-03T14:10:09.247Z",
+      "prompt": "hello hello 123 123",
+      "reply": "I don't have verified information on that in the TechCare Service Desk knowledge base. I can connect you to a human engineer if needed.",
+      "model": "gemini-flash-latest (resilient-fallback)",
+      "latency_ms": 7342,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 135,
+      "cost_usd": 0.00054,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": false,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "d8516490-acad-4499-98f4-1ba3d9f26cb9",
+      "created_at": "2026-12-03T14:08:43.379Z",
+      "prompt": "What are TechCare Service Desk hours on Sunday?",
+      "reply": "We are open on Sundays from 10:30 AM to 4:00 PM IST!",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1987,
+      "input_tokens": 1301,
+      "output_tokens": 22,
+      "tts_chars": 52,
+      "cost_usd": 0.000347,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "e3a89bd9-f241-42a4-9d49-d84172d647f3",
+      "prompt": "What are your Sunday business hours?",
+      "reply": "TechCare Service Desk is open Sunday from 10:30 AM to 4:00 PM IST.",
+      "model": "gemini-3-flash-preview",
+      "latency_ms": 680,
+      "input_tokens": 340,
+      "output_tokens": 42,
+      "tts_chars": 72,
+      "cost_usd": 0.00018,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null,
+      "created_at": "2026-12-03T13:58:41.190Z"
+    },
+    {
+      "id": "8c4748bb-894b-4158-924b-484852b21e86",
+      "prompt": "Do you repair microwave ovens and washing machines?",
+      "reply": "TechCare Service Desk only handles laptops, PCs, and IT hardware; home appliances are outside our knowledge base.",
+      "model": "gemini-3-flash-preview",
+      "latency_ms": 720,
+      "input_tokens": 360,
+      "output_tokens": 48,
+      "tts_chars": 112,
+      "cost_usd": 0.00019,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": false,
+      "escalated": false,
+      "failure_reason": "out_of_scope_query: home appliances / pickup coverage FAQ missing",
+      "created_at": "2026-12-03T13:58:41.190Z"
+    }
+  ],
+  "escalations": [
+    {
+      "id": "0dcb7ef9-72b4-4bb2-9e7d-9409e27ef337",
+      "ticket_code": "ESC-9274",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T15:37:27.480Z"
+    },
+    {
+      "id": "901ff680-b7e5-4a73-bcf2-bdf60f31fd36",
+      "ticket_code": "ESC-2831",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T15:13:28.880Z"
+    },
+    {
+      "id": "85ed5ce7-d51f-4424-b0e2-8dfddd3de9bc",
+      "ticket_code": "ESC-3831",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T15:12:20.262Z"
+    },
+    {
+      "id": "95e35e09-66b0-49f8-b608-5142ada7dc56",
+      "ticket_code": "ESC-7035",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T15:05:09.189Z"
+    },
+    {
+      "id": "4e4eecbf-6fdb-44df-ba20-0f1f7b6928ea",
+      "ticket_code": "ESC-7596",
+      "caller_name": "Mukund Kumar",
+      "caller_phone": "Not provided",
+      "summary": "Caller requested human assistance: \"Please connect me to a human engineer right now.\"",
+      "status": "transferred_live",
+      "assigned_engineer": "Rohan Mehta (Senior Hardware Engineer)",
+      "created_at": "2026-12-03T15:00:23.647Z"
+    },
+    {
+      "id": "e089374a-424d-4375-9e7f-8a74d2ae8e3c",
+      "ticket_code": "ESC-3330",
+      "caller_name": "Caller",
+      "caller_phone": "Not provided",
+      "summary": "Caller requested immediate connection to a human engineer.",
+      "status": "transferred_live",
+      "assigned_engineer": "Rohan Mehta (Senior Hardware Engineer)",
+      "created_at": "2026-12-03T15:00:18.076Z"
+    },
+    {
+      "id": "6a8a83f1-f709-4d7f-ad24-ba72e885c479",
+      "ticket_code": "ESC-7630",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:52:58.218Z"
+    },
+    {
+      "id": "2bcf928c-6180-414b-ad89-aad60528ea08",
+      "ticket_code": "ESC-5796",
+      "caller_name": "Mukund Kumar",
+      "caller_phone": "Not provided",
+      "summary": "Caller requested human assistance: \"Please connect me to a human engineer right now.\"",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:46:35.411Z"
+    },
+    {
+      "id": "f71265bb-24ae-4175-bd73-cd52f21f3319",
+      "ticket_code": "ESC-6593",
+      "caller_name": "Caller",
+      "caller_phone": "Not provided",
+      "summary": "Customer requested to speak with a human engineer for assistance.",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:46:35.101Z"
+    },
+    {
+      "id": "9b9a0cbf-1588-4155-8170-59a799b299b2",
+      "ticket_code": "ESC-3783",
+      "caller_name": "Mukund Kumar",
+      "caller_phone": "9876543210",
+      "summary": "Complex motherboard issue",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:09:43.385Z"
+    },
+    {
+      "id": "a656e90f-cf7b-420d-9aba-d81d9dfd4fbb",
+      "ticket_code": "ESC-9489",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:06:44.580Z"
+    },
+    {
+      "id": "b321296b-3009-4aa9-8ba2-1e82d5ca15f1",
+      "ticket_code": "ESC-7524",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:04:43.139Z"
+    },
+    {
+      "id": "5bbf85ca-6831-489c-88be-6e317c77165c",
+      "ticket_code": "ESC-3020",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:02:09.226Z"
+    },
+    {
+      "id": "897bdd4f-09ed-4d67-bada-2f383a2d0497",
+      "ticket_code": "ESC-3419",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T14:00:56.790Z"
+    },
+    {
+      "id": "04b432fb-e4c3-4354-803b-a83bdf439721",
+      "ticket_code": "ESC-6264",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-03T13:59:24.479Z"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "ffda6ed1-82fd-4196-b6b9-2a350457b7a9",
+      "theme": "Out-of-Scope Device & Home Pickup Coverage Clarification",
+      "evidence_count": 2,
+      "proposed_kb_title": "Supported Devices & Doorstep Pickup Coverage (Verified)",
+      "proposed_kb_content": "TechCare Service Desk strictly services laptops, desktop PCs, monitors, and IT peripherals only (we do not service home appliances like microwaves or washing machines). Free pickup/drop is available within 3 km of VCET Campus, Vasai West for Pro-tier or ₹1,500+ repairs.",
+      "proposed_keywords": [
+        "microwave",
+        "washing",
+        "appliance",
+        "pickup",
+        "drop",
+        "home",
+        "delivery",
+        "supported",
+        "device"
+      ],
+      "regression_passed": true,
+      "status": "approved_deployed",
+      "created_at": "2026-12-03T14:42:57.828Z"
+    },
+    {
+      "id": "b276f1be-1b61-41f1-ac2b-3e890a7161c2",
+      "theme": "Out-of-Scope Device & Home Pickup Coverage Clarification",
+      "evidence_count": 1,
+      "proposed_kb_title": "Supported Devices & Doorstep Pickup Coverage (Verified)",
+      "proposed_kb_content": "TechCare Service Desk strictly services laptops, desktop PCs, monitors, and IT peripherals only (we do not service home appliances like microwaves or washing machines). Free pickup/drop is available within 3 km of VCET Campus, Vasai West for Pro-tier or ₹1,500+ repairs.",
+      "proposed_keywords": [
+        "microwave",
+        "washing",
+        "appliance",
+        "pickup",
+        "drop",
+        "home",
+        "delivery",
+        "supported",
+        "device"
+      ],
+      "regression_passed": true,
+      "status": "approved_deployed",
+      "created_at": "2026-12-03T14:09:53.376Z"
+    }
+  ]
+}

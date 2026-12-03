@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { CheckCircle2, LogOut, Sparkles } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { CheckCircle2, LogOut, Sparkles, Upload, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fileToAvatarDataUrl } from '../data/avatars';
 import { PLAN_LIMITS } from '../data/mockData';
 
 export const ProfilePage: React.FC = () => {
@@ -8,6 +9,21 @@ export const ProfilePage: React.FC = () => {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [bio, setBio] = useState(user.bio);
+  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || '');
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await fileToAvatarDataUrl(file);
+      setAvatarUrl(dataUrl);
+    } catch (err) {
+      showToast((err as Error).message);
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const isPro = user.plan === 'pro';
   const limits = PLAN_LIMITS[user.plan];
@@ -18,7 +34,7 @@ export const ProfilePage: React.FC = () => {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    updateUser({ name: name.trim() || user.name, email: email.trim() || user.email, bio });
+    updateUser({ name: name.trim() || user.name, email: email.trim() || user.email, bio, avatarUrl });
     showToast('Profile information updated!');
   };
 
@@ -45,13 +61,17 @@ export const ProfilePage: React.FC = () => {
       >
         <div className="flex items-center gap-5">
           <div
-            className={`w-[74px] h-[74px] rounded-full flex items-center justify-center text-2xl font-bold text-white shrink-0 ${
+            className={`w-[74px] h-[74px] rounded-full flex items-center justify-center text-2xl font-bold text-white shrink-0 overflow-hidden ${
               isPro
                 ? 'bg-gradient-to-br from-[#8B5CF6] to-[#22D3EE] glow-cyan'
                 : 'bg-gradient-to-br from-[#8B5CF6] to-[#4F46E5] glow-purple'
             }`}
           >
-            {user.name.charAt(0).toUpperCase()}
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+            ) : (
+              user.name.charAt(0).toUpperCase()
+            )}
           </div>
           <div className="space-y-1.5">
             <h2 className="text-xl font-bold text-white">{user.name}</h2>
@@ -162,6 +182,49 @@ export const ProfilePage: React.FC = () => {
                   onChange={(e) => setBio(e.target.value)}
                   className="w-full h-11 px-4 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] text-sm text-white focus:outline-none focus:border-violet-500"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#B4B2DC]">Profile Picture (Optional)</label>
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#4F46E5] flex items-center justify-center text-sm font-bold text-white overflow-hidden shrink-0">
+                      {avatarUrl ? (
+                        <img src={avatarUrl} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        (name || user.name).charAt(0).toUpperCase()
+                      )}
+                    </div>
+                    <span className="text-xs text-[#B4B2DC]">Upload a photo from your system</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleUploadAvatar}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="h-8 px-3 rounded-lg bg-[#15123A] border border-[#2D2A6E] hover:border-cyan-400 text-xs font-semibold text-cyan-300 inline-flex items-center gap-1.5 cursor-pointer transition"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{avatarUrl ? 'Change' : 'Upload'}</span>
+                    </button>
+                    {avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setAvatarUrl('')}
+                        title="Remove photo"
+                        className="h-8 w-8 rounded-lg bg-[#15123A] border border-[#2D2A6E] hover:border-rose-400 text-[#B4B2DC] hover:text-rose-300 inline-flex items-center justify-center cursor-pointer transition"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 

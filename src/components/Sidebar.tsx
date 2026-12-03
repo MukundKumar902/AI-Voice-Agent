@@ -2,11 +2,13 @@ import React from 'react';
 import {
   BarChart3,
   Bot,
+  CalendarCheck,
   ChevronDown,
   History,
   LayoutDashboard,
   Mic,
   Settings,
+  ShieldCheck,
   Sparkles,
   User,
 } from 'lucide-react';
@@ -17,9 +19,11 @@ import { VoiceLogo } from './VoiceLogo';
 const NAV_ITEMS: { id: ScreenId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'voice', label: 'Voice Assistant', icon: Mic },
+  { id: 'appointments', label: 'Appointments', icon: CalendarCheck },
   { id: 'history', label: 'History', icon: History },
   { id: 'agents', label: 'My AI Agents', icon: Bot },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'quality', label: 'Eval & Improve', icon: ShieldCheck },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'profile', label: 'Profile', icon: User },
 ];
@@ -29,13 +33,13 @@ export const Sidebar: React.FC = () => {
   const effectiveActive: ScreenId = screen === 'pricing' ? 'profile' : screen;
 
   return (
-    <aside className="w-[260px] shrink-0 bg-[#0C0A26]/95 border-r border-[#2D2A6E] flex flex-col justify-between px-5 py-7 select-none">
-      <div className="space-y-8">
+    <aside className="w-[260px] shrink-0 bg-[#0C0A26]/95 border-r border-[#2D2A6E] flex flex-col justify-between px-5 py-6 select-none">
+      <div className="space-y-6">
         <div className="px-1">
           <VoiceLogo onClick={() => navigate('dashboard')} />
         </div>
 
-        <nav className="space-y-2">
+        <nav className="space-y-1.5">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const isActive = effectiveActive === id;
             return (
@@ -79,8 +83,12 @@ export const Sidebar: React.FC = () => {
             effectiveActive === 'profile' ? 'border-violet-500' : 'border-[#2D2A6E] hover:border-violet-500/60'
           }`}
         >
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] flex items-center justify-center font-bold text-sm text-white shrink-0">
-            {user.name.charAt(0).toUpperCase()}
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] flex items-center justify-center font-bold text-sm text-white shrink-0 overflow-hidden">
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+            ) : (
+              user.name.charAt(0).toUpperCase()
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white truncate">{user.name}</p>

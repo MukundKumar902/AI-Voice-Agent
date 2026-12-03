@@ -1,18 +1,35 @@
-import type { AIAgent, ActivityEntry, AppSettings, ConversationItem, UserProfile } from '../types';
+import type { AIAgent, ActivityEntry, AppSettings, ConversationItem, ThemeId, UserProfile } from '../types';
+
+export const APP_THEMES: {
+  id: ThemeId;
+  label: string;
+  bg: string;
+  surface: string;
+  accent: string;
+  accent2: string;
+}[] = [
+  { id: 'midnight-neon', label: 'Midnight Neon', bg: '#0A0822', surface: '#15123A', accent: '#8B5CF6', accent2: '#22D3EE' },
+  { id: 'pure-light', label: 'Light Mode', bg: '#F8FAFC', surface: '#FFFFFF', accent: '#E2E8F0', accent2: '#4F46E5' },
+  { id: 'pitch-black', label: 'Dark Mode', bg: '#000000', surface: '#0B0B0E', accent: '#18181B', accent2: '#3F3F46' },
+  { id: 'cyber-emerald', label: 'Cyber Emerald', bg: '#041915', surface: '#092721', accent: '#10B981', accent2: '#22D3EE' },
+  { id: 'crimson-ember', label: 'Crimson Ember', bg: '#1B0712', surface: '#2B0E1E', accent: '#F43F5E', accent2: '#FB923C' },
+  { id: 'royal-aurora', label: 'Royal Aurora', bg: '#071326', surface: '#0E223F', accent: '#3B82F6', accent2: '#A855F7' },
+  { id: 'arctic-slate', label: 'Arctic Slate', bg: '#0B1120', surface: '#162033', accent: '#06B6D4', accent2: '#818CF8' },
+];
 
 export const INITIAL_USER: UserProfile = {
   name: 'Mukund Kumar',
   email: 'mukund@voice.ai',
   bio: 'Product Builder & AI Enthusiast',
+  avatarUrl: '',
   plan: 'free',
   memberSince: 'Dec 2026',
   validUntil: 'Jan 02, 2027',
-  voiceMinutesUsed: 2912,
+  voiceMinutesUsed: 728,
   storageUsedGb: 1.4,
   connectedAccounts: {
     google: true,
     github: true,
-    microsoft: false,
   },
 };
 
@@ -127,6 +144,8 @@ export const INITIAL_SETTINGS: AppSettings = {
   noiseSuppression: true,
   desktopNotifications: false,
   usageTelemetry: false,
+  theme: 'midnight-neon',
+  preferredVoice: 'eleven:EXAVITQu4vr4xnSDxMaL',
 };
 
 export const INITIAL_ACTIVITIES: ActivityEntry[] = [
@@ -137,24 +156,24 @@ export const INITIAL_ACTIVITIES: ActivityEntry[] = [
 
 export const ANALYTICS_SERIES = {
   '7D': [
-    { day: 'Mon', calls: 120 },
-    { day: 'Tue', calls: 340 },
-    { day: 'Wed', calls: 290 },
-    { day: 'Thu', calls: 620 },
-    { day: 'Fri', calls: 540 },
-    { day: 'Sat', calls: 1200 },
-    { day: 'Sun', calls: 980 },
+    { day: 'Mon', calls: 30 },
+    { day: 'Tue', calls: 85 },
+    { day: 'Wed', calls: 73 },
+    { day: 'Thu', calls: 155 },
+    { day: 'Fri', calls: 135 },
+    { day: 'Sat', calls: 300 },
+    { day: 'Sun', calls: 245 },
   ],
   '30D': [
-    { day: 'Wk 1', calls: 840 },
-    { day: 'Wk 2', calls: 1120 },
-    { day: 'Wk 3', calls: 1460 },
-    { day: 'Wk 4', calls: 1890 },
+    { day: 'Wk 1', calls: 210 },
+    { day: 'Wk 2', calls: 280 },
+    { day: 'Wk 3', calls: 365 },
+    { day: 'Wk 4', calls: 473 },
   ],
   '90D': [
-    { day: 'Oct', calls: 2400 },
-    { day: 'Nov', calls: 3650 },
-    { day: 'Dec', calls: 4820 },
+    { day: 'Oct', calls: 600 },
+    { day: 'Nov', calls: 913 },
+    { day: 'Dec', calls: 1205 },
   ],
 };
 

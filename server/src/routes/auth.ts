@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { db } from '../lib/store.js';
@@ -6,9 +7,27 @@ import { requireAuth, signToken, type AuthedRequest } from '../middleware/auth.j
 
 export const authRouter = Router();
 
+interface OAuthChallenge {
+  challengeId: string;
+  provider: 'google' | 'github';
+  email: string;
+  name: string;
+  code: string;
+  expiresAt: number;
+}
+
+const oauthChallenges = new Map<string, OAuthChallenge>();
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!domain) return email;
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}${'*'.repeat(Math.max(2, local.length - visible.length))}@${domain}`;
+}
+
 authRouter.post('/signup', async (req, res) => {
   try {
-    const { name, email, password } = req.body ?? {};
+    const { name, email, password, avatarUrl } = req.body ?? {};
     if (!email || !password) {
       res.status(400).json({ error: 'Email and password are required.' });
       return;
@@ -25,6 +44,7 @@ authRouter.post('/signup', async (req, res) => {
       name: String(name || 'Voice.ai User'),
       email: String(email),
       passwordHash,
+      avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : undefined,
     });
 
     const token = signToken({ userId: user.id, email: user.email });
@@ -42,20 +62,13 @@ authRouter.post('/login', async (req, res) => {
       return;
     }
 
-    let user = await db.findUserByEmail(email);
-    // Allow quick demo login for the default seeded mukund@voice.ai account
-    if (!user && String(email).toLowerCase().trim() === 'mukund@voice.ai') {
-      const passwordHash = await bcrypt.hash(String(password), 10);
-      user = await db.createUser({ name: 'Mukund Kumar', email: 'mukund@voice.ai', passwordHash });
-    }
-
+    const user = await db.findUserByEmail(email);
     if (!user) {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
     }
 
-    const isDemoMask = String(password) === '••••••••••••' && user.email === 'mukund@voice.ai';
-    const valid = isDemoMask || (await bcrypt.compare(String(password), user.password_hash));
+    const valid = await bcrypt.compare(String(password), user.password_hash);
     if (!valid) {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
@@ -68,23 +81,91 @@ authRouter.post('/login', async (req, res) => {
   }
 });
 
-authRouter.post('/oauth', async (req, res) => {
+authRouter.post('/oauth/challenge', async (req, res) => {
   try {
-    const { provider, email } = req.body ?? {};
-    const targetEmail = String(email || 'mukund@voice.ai').toLowerCase().trim();
-    let user = await db.findUserByEmail(targetEmail);
+    const rawProvider = String(req.body?.provider ?? '').toLowerCase().trim();
+    const rawEmail = String(req.body?.email ?? '').toLowerCase().trim();
+    const rawName = String(req.body?.name ?? '').trim();
+
+    if (rawProvider !== 'google' && rawProvider !== 'github') {
+      res.status(400).json({ error: 'Only Google and GitHub verification are supported.' });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      res.status(400).json({ error: `Please enter a valid ${rawProvider === 'google' ? 'Google' : 'GitHub'} email address to verify.` });
+      return;
+    }
+
+    const code = String(crypto.randomInt(100000, 999999));
+    const challengeId = crypto.randomUUID();
+    const derivedName =
+      rawName ||
+      rawEmail
+        .split('@')[0]
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    oauthChallenges.set(challengeId, {
+      challengeId,
+      provider: rawProvider,
+      email: rawEmail,
+      name: derivedName,
+      code,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+    });
+
+    res.json({
+      challengeId,
+      provider: rawProvider,
+      maskedEmail: maskEmail(rawEmail),
+      expiresInSec: 300,
+      verificationCode: code,
+    });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+authRouter.post('/oauth/verify', async (req, res) => {
+  try {
+    const challengeId = String(req.body?.challengeId ?? '').trim();
+    const code = String(req.body?.code ?? '').trim();
+    const challenge = oauthChallenges.get(challengeId);
+
+    if (!challenge || challenge.expiresAt < Date.now()) {
+      oauthChallenges.delete(challengeId);
+      res.status(401).json({ error: 'Verification session expired. Please request a new code.' });
+      return;
+    }
+
+    if (!code || code !== challenge.code) {
+      res.status(401).json({ error: 'Invalid verification code. Please check the 6-digit code and try again.' });
+      return;
+    }
+
+    oauthChallenges.delete(challengeId);
+
+    let user = await db.findUserByEmail(challenge.email);
     if (!user) {
-      const passwordHash = await bcrypt.hash('oauth-user-secret', 8);
-      user = await db.createUser({ name: 'Mukund Kumar', email: targetEmail, passwordHash });
+      const passwordHash = await bcrypt.hash(crypto.randomUUID(), 10);
+      user = await db.createUser({
+        name: challenge.name,
+        email: challenge.email,
+        passwordHash,
+      });
     }
-    if (provider && ['google', 'github', 'microsoft'].includes(String(provider).toLowerCase())) {
-      const key = String(provider).toLowerCase() as 'google' | 'github' | 'microsoft';
-      user = (await db.updateUser(user.id, {
-        connected_accounts: { ...user.connected_accounts, [key]: true },
+
+    user =
+      (await db.updateUser(user.id, {
+        connected_accounts: {
+          google: Boolean(user.connected_accounts?.google) || challenge.provider === 'google',
+          github: Boolean(user.connected_accounts?.github) || challenge.provider === 'github',
+        },
       })) ?? user;
-    }
+
     const token = signToken({ userId: user.id, email: user.email });
-    res.json({ token, user: serializeUser(user) });
+    res.json({ token, user: serializeUser(user), verifiedProvider: challenge.provider });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }

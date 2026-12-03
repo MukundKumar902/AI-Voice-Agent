@@ -7,6 +7,56 @@ import { supabaseAdmin } from './supabase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOCAL_DB_PATH = path.resolve(__dirname, '../../data/db.json');
+const AVATARS_PATH = path.resolve(__dirname, '../../data/avatars.json');
+const SETTINGS_EXTRA_PATH = path.resolve(__dirname, '../../data/settings-extra.json');
+const RECORDINGS_PATH = path.resolve(__dirname, '../../data/recordings.json');
+
+function readJsonMap<T>(filePath: string, fallback: T): T {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonFile(filePath: string, data: unknown) {
+  try {
+    const dir = path.dirname(filePath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+  } catch {}
+}
+
+function readAvatarMap(): Record<string, string> {
+  return readJsonMap<Record<string, string>>(AVATARS_PATH, {});
+}
+
+function saveAvatarEntry(userId: string, avatarUrl?: string) {
+  if (avatarUrl === undefined) return;
+  const map = readAvatarMap();
+  if (avatarUrl) map[userId] = avatarUrl;
+  else delete map[userId];
+  writeJsonFile(AVATARS_PATH, map);
+}
+
+function attachAvatar(u: DBUser | null): DBUser | null {
+  if (!u) return null;
+  if (u.avatar_url) return u;
+  const sidecar = readAvatarMap()[u.id];
+  return sidecar ? { ...u, avatar_url: sidecar } : u;
+}
+
+function attachSettingsExtra(s: DBSettings | null): DBSettings | null {
+  if (!s) return null;
+  const map = readJsonMap<Record<string, { theme?: string; preferred_voice?: string }>>(SETTINGS_EXTRA_PATH, {});
+  const extra = map[s.user_id];
+  return {
+    ...s,
+    theme: s.theme || extra?.theme || 'midnight-neon',
+    preferred_voice: s.preferred_voice ?? extra?.preferred_voice ?? '',
+  };
+}
 
 export interface DBUser {
   id: string;
@@ -14,12 +64,13 @@ export interface DBUser {
   password_hash: string;
   name: string;
   bio: string;
+  avatar_url?: string;
   plan: 'free' | 'pro';
   subscription_status: string;
   valid_until: string;
   voice_minutes_used: number;
   storage_used_gb: number;
-  connected_accounts: { google: boolean; github: boolean; microsoft: boolean };
+  connected_accounts: { google: boolean; github: boolean };
 }
 
 export interface DBAgent {
@@ -30,7 +81,17 @@ export interface DBAgent {
   language: 'English (US)' | 'Hindi (IN)';
   instructions: string;
   voice_style: string;
-  avatar_variant: 'nova' | 'cyber' | 'aura';
+  avatar_variant: 'nova' | 'cyber' | 'aura' | 'pulse';
+}
+
+export interface DBVoiceRecording {
+  id: string;
+  user_id: string;
+  conversation_id: string | null;
+  title: string;
+  audio_data_url: string;
+  duration_sec: number;
+  created_at: string;
 }
 
 export interface DBMessage {
@@ -63,6 +124,8 @@ export interface DBSettings {
   noise_suppression: boolean;
   desktop_notifications: boolean;
   usage_telemetry: boolean;
+  theme?: string;
+  preferred_voice?: string;
 }
 
 export interface DBOrder {
@@ -106,7 +169,7 @@ function seedLocalStore(): LocalStore {
         valid_until: 'Jan 02, 2027',
         voice_minutes_used: 2912,
         storage_used_gb: 1.4,
-        connected_accounts: { google: true, github: true, microsoft: false },
+        connected_accounts: { google: true, github: true },
       },
     ],
     agents: [
@@ -220,33 +283,35 @@ export const db = {
     if (supabaseAdmin) {
       const { data, error } = await supabaseAdmin.from('profiles').select('*').eq('email', normalized).maybeSingle();
       if (error) throw error;
-      return data as DBUser | null;
+      return attachAvatar(data as DBUser | null);
     }
-    return readLocal().users.find((u) => u.email.toLowerCase() === normalized) ?? null;
+    return attachAvatar(readLocal().users.find((u) => u.email.toLowerCase() === normalized) ?? null);
   },
 
   async findUserById(id: string): Promise<DBUser | null> {
     if (supabaseAdmin) {
       const { data, error } = await supabaseAdmin.from('profiles').select('*').eq('id', id).maybeSingle();
       if (error) throw error;
-      return data as DBUser | null;
+      return attachAvatar(data as DBUser | null);
     }
-    return readLocal().users.find((u) => u.id === id) ?? null;
+    return attachAvatar(readLocal().users.find((u) => u.id === id) ?? null);
   },
 
-  async createUser(input: { email: string; name: string; passwordHash: string }): Promise<DBUser> {
+  async createUser(input: { email: string; name: string; passwordHash: string; avatarUrl?: string }): Promise<DBUser> {
+    const cleanAvatar = typeof input.avatarUrl === 'string' ? input.avatarUrl.trim() : '';
     const user: DBUser = {
       id: crypto.randomUUID(),
       email: input.email.toLowerCase().trim(),
       password_hash: input.passwordHash,
       name: input.name.trim() || 'Voice.ai User',
       bio: 'Product Builder & AI Enthusiast',
+      ...(cleanAvatar ? { avatar_url: cleanAvatar } : {}),
       plan: 'free',
       subscription_status: 'active',
       valid_until: 'Jan 02, 2027',
       voice_minutes_used: 0,
       storage_used_gb: 0.1,
-      connected_accounts: { google: false, github: false, microsoft: false },
+      connected_accounts: { google: false, github: false },
     };
 
     const defaultAgent: Omit<DBAgent, 'id'> = {
@@ -273,13 +338,19 @@ export const db = {
     };
 
     if (supabaseAdmin) {
-      const { data, error } = await supabaseAdmin.from('profiles').insert(user).select().single();
-      if (error) throw error;
+      if (cleanAvatar) saveAvatarEntry(user.id, cleanAvatar);
+      let insertResult = await supabaseAdmin.from('profiles').insert(user).select().single();
+      if (insertResult.error && insertResult.error.message.toLowerCase().includes('avatar_url')) {
+        const { avatar_url: _drop, ...userWithoutAvatar } = user;
+        insertResult = await supabaseAdmin.from('profiles').insert(userWithoutAvatar).select().single();
+      }
+      if (insertResult.error) throw insertResult.error;
       await supabaseAdmin.from('ai_agents').insert(defaultAgent);
       await supabaseAdmin.from('user_settings').insert(defaultSettings);
-      return data as DBUser;
+      return attachAvatar(insertResult.data as DBUser)!;
     }
 
+    if (cleanAvatar) saveAvatarEntry(user.id, cleanAvatar);
     const store = readLocal();
     store.users.push(user);
     store.agents.push({ id: crypto.randomUUID(), ...defaultAgent });
@@ -289,22 +360,36 @@ export const db = {
   },
 
   async updateUser(id: string, patch: Partial<DBUser>): Promise<DBUser | null> {
+    if (patch.avatar_url !== undefined) saveAvatarEntry(id, patch.avatar_url);
     if (supabaseAdmin) {
-      const { data, error } = await supabaseAdmin
+      let updateResult = await supabaseAdmin
         .from('profiles')
         .update({ ...patch, updated_at: new Date().toISOString() })
         .eq('id', id)
         .select()
         .single();
-      if (error) throw error;
-      return data as DBUser;
+      if (updateResult.error && updateResult.error.message.toLowerCase().includes('avatar_url')) {
+        const { avatar_url: _drop, ...patchWithoutAvatar } = patch;
+        if (Object.keys(patchWithoutAvatar).length > 0) {
+          updateResult = await supabaseAdmin
+            .from('profiles')
+            .update({ ...patchWithoutAvatar, updated_at: new Date().toISOString() })
+            .eq('id', id)
+            .select()
+            .single();
+        } else {
+          return this.findUserById(id);
+        }
+      }
+      if (updateResult.error) throw updateResult.error;
+      return attachAvatar(updateResult.data as DBUser);
     }
     const store = readLocal();
     const idx = store.users.findIndex((u) => u.id === id);
     if (idx === -1) return null;
     store.users[idx] = { ...store.users[idx], ...patch };
     writeLocal(store);
-    return store.users[idx];
+    return attachAvatar(store.users[idx]);
   },
 
   async listAgents(userId: string): Promise<DBAgent[]> {
@@ -428,20 +513,39 @@ export const db = {
     if (supabaseAdmin) {
       const { data, error } = await supabaseAdmin.from('user_settings').select('*').eq('user_id', userId).maybeSingle();
       if (error) throw error;
-      return data as DBSettings | null;
+      return attachSettingsExtra(data as DBSettings | null);
     }
-    return readLocal().settings.find((s) => s.user_id === userId) ?? null;
+    return attachSettingsExtra(readLocal().settings.find((s) => s.user_id === userId) ?? null);
   },
 
   async upsertSettings(settings: DBSettings): Promise<DBSettings> {
+    const extraMap = readJsonMap<Record<string, { theme?: string; preferred_voice?: string }>>(SETTINGS_EXTRA_PATH, {});
+    extraMap[settings.user_id] = {
+      theme: settings.theme || 'midnight-neon',
+      preferred_voice: settings.preferred_voice || '',
+    };
+    writeJsonFile(SETTINGS_EXTRA_PATH, extraMap);
+
     if (supabaseAdmin) {
-      const { data, error } = await supabaseAdmin
+      let result = await supabaseAdmin
         .from('user_settings')
         .upsert({ ...settings, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
         .select()
         .single();
-      if (error) throw error;
-      return data as DBSettings;
+      if (
+        result.error &&
+        (result.error.message.toLowerCase().includes('theme') ||
+          result.error.message.toLowerCase().includes('preferred_voice'))
+      ) {
+        const { theme: _t, preferred_voice: _v, ...coreSettings } = settings;
+        result = await supabaseAdmin
+          .from('user_settings')
+          .upsert({ ...coreSettings, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+          .select()
+          .single();
+      }
+      if (result.error) throw result.error;
+      return attachSettingsExtra(result.data as DBSettings)!;
     }
     const store = readLocal();
     const idx = store.settings.findIndex((s) => s.user_id === settings.user_id);
@@ -449,6 +553,36 @@ export const db = {
     else store.settings[idx] = settings;
     writeLocal(store);
     return settings;
+  },
+
+  async listRecordings(userId: string): Promise<DBVoiceRecording[]> {
+    if (supabaseAdmin) {
+      const { data, error } = await supabaseAdmin
+        .from('voice_recordings')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(40);
+      if (!error && data) return data as DBVoiceRecording[];
+    }
+    const all = readJsonMap<DBVoiceRecording[]>(RECORDINGS_PATH, []);
+    return all.filter((r) => r.user_id === userId).slice(0, 40);
+  },
+
+  async saveRecording(input: Omit<DBVoiceRecording, 'id' | 'created_at'>): Promise<DBVoiceRecording> {
+    const rec: DBVoiceRecording = {
+      id: crypto.randomUUID(),
+      created_at: new Date().toISOString(),
+      ...input,
+    };
+    if (supabaseAdmin) {
+      const { data, error } = await supabaseAdmin.from('voice_recordings').insert(rec).select().single();
+      if (!error && data) return data as DBVoiceRecording;
+    }
+    const all = readJsonMap<DBVoiceRecording[]>(RECORDINGS_PATH, []);
+    all.unshift(rec);
+    writeJsonFile(RECORDINGS_PATH, all.slice(0, 80));
+    return rec;
   },
 
   async createOrder(order: Omit<DBOrder, 'id' | 'created_at'>): Promise<DBOrder> {

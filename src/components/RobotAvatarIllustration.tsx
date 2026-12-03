@@ -1,21 +1,35 @@
 import React from 'react';
 
 interface RobotAvatarProps {
-  variant?: 'nova' | 'cyber' | 'aura';
+  variant?: 'nova' | 'cyber' | 'aura' | 'pulse';
   size?: number;
 }
 
 export const RobotAvatarIllustration: React.FC<RobotAvatarProps> = ({ variant = 'nova', size = 200 }) => {
-  const eyeColor = variant === 'cyber' ? '#A855F7' : variant === 'aura' ? '#34D399' : '#22D3EE';
-  const rimGlow = variant === 'cyber' ? 'rgba(168,85,247,0.4)' : variant === 'aura' ? 'rgba(52,211,153,0.35)' : 'rgba(34,211,238,0.35)';
+  const eyeColor =
+    variant === 'cyber'
+      ? '#A855F7'
+      : variant === 'aura'
+      ? '#34D399'
+      : variant === 'pulse'
+      ? '#FB7185'
+      : '#22D3EE';
+  const rimGlow =
+    variant === 'cyber'
+      ? 'rgba(168,85,247,0.42)'
+      : variant === 'aura'
+      ? 'rgba(52,211,153,0.38)'
+      : variant === 'pulse'
+      ? 'rgba(251,113,133,0.42)'
+      : 'rgba(34,211,238,0.38)';
 
   return (
     <div
-      className="relative flex items-center justify-center select-none"
+      className="relative flex items-center justify-center select-none transition-all duration-300"
       style={{ width: size, height: size }}
     >
       <div
-        className="absolute inset-2 rounded-full blur-2xl"
+        className="absolute inset-2 rounded-full blur-2xl transition-all duration-300"
         style={{ background: `radial-gradient(circle, ${rimGlow} 0%, transparent 70%)` }}
       />
       <svg
@@ -24,7 +38,7 @@ export const RobotAvatarIllustration: React.FC<RobotAvatarProps> = ({ variant = 
         viewBox="0 0 240 240"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10"
+        className="relative z-10 transition-all duration-300"
       >
         <rect x="74" y="168" width="92" height="56" rx="28" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
         <rect x="102" y="152" width="36" height="24" rx="8" fill="#334155" stroke={eyeColor} strokeWidth="2" />

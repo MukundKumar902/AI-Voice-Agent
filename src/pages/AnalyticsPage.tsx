@@ -19,11 +19,11 @@ export const AnalyticsPage: React.FC = () => {
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('7D');
   const [chartData, setChartData] = useState(ANALYTICS_SERIES['7D']);
   const [langData, setLangData] = useState(LANGUAGE_USAGE);
-  const [totalCallsLabel, setTotalCallsLabel] = useState('1,248');
+  const [totalCallsLabel, setTotalCallsLabel] = useState('312');
 
   useEffect(() => {
     setChartData(ANALYTICS_SERIES[range]);
-    setTotalCallsLabel(range === '7D' ? '1,248' : range === '30D' ? '5,310' : '14,890');
+    setTotalCallsLabel(range === '7D' ? '312' : range === '30D' ? '1,328' : '3,723');
     if (!getAuthToken()) return;
     void apiFetch<{
       kpis: { totalCalls: number };

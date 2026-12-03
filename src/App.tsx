@@ -1,18 +1,25 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AppShell } from './components/AppShell';
 import { AppProvider, useApp } from './context/AppContext';
 import { AgentsPage } from './pages/AgentsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
 import { AuthPages } from './pages/AuthPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { PricingPage } from './pages/PricingPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { QualityLabPage } from './pages/QualityLabPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { VoiceAssistantPage } from './pages/VoiceAssistantPage';
 
 const RouterView: React.FC = () => {
-  const { screen, toast } = useApp();
+  const { screen, toast, settings } = useApp();
+
+  useEffect(() => {
+    const t = settings.theme && settings.theme !== ('monochrome-duo' as any) ? settings.theme : 'midnight-neon';
+    document.documentElement.setAttribute('data-theme', t);
+  }, [settings.theme]);
 
   const renderScreen = () => {
     if (screen === 'login' || screen === 'signup' || screen === 'forgot') {
@@ -22,9 +29,11 @@ const RouterView: React.FC = () => {
       <AppShell>
         {screen === 'dashboard' && <DashboardPage />}
         {screen === 'voice' && <VoiceAssistantPage />}
+        {screen === 'appointments' && <AppointmentsPage />}
         {screen === 'history' && <HistoryPage />}
         {screen === 'agents' && <AgentsPage />}
         {screen === 'analytics' && <AnalyticsPage />}
+        {screen === 'quality' && <QualityLabPage />}
         {screen === 'settings' && <SettingsPage />}
         {screen === 'profile' && <ProfilePage />}
         {screen === 'pricing' && <PricingPage />}

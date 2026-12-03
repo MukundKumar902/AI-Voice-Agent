@@ -83,7 +83,7 @@ workspaceRouter.post('/agents', async (req: AuthedRequest, res) => {
       language: language === 'Hindi (IN)' ? 'Hindi (IN)' : 'English (US)',
       instructions: String(instructions || 'You are a helpful AI assistant.'),
       voice_style: String(voiceStyle || 'Crystal Clear'),
-      avatar_variant: ['nova', 'cyber', 'aura'].includes(avatarVariant) ? avatarVariant : 'nova',
+      avatar_variant: ['nova', 'cyber', 'aura', 'pulse'].includes(avatarVariant) ? avatarVariant : 'nova',
     });
 
     res.status(201).json({ agent: serializeAgent(created) });
@@ -106,7 +106,7 @@ workspaceRouter.get('/analytics', async (req: AuthedRequest, res) => {
   try {
     const range = String(req.query.range || '7D');
     const convs = await db.listConversations(req.auth!.userId);
-    const totalCalls = 1244 + convs.length;
+    const totalCalls = 310 + convs.length;
 
     const hindiCount = convs.filter((c) => c.language.toLowerCase().includes('hindi')).length;
     const total = Math.max(1, convs.length);
@@ -114,30 +114,30 @@ workspaceRouter.get('/analytics', async (req: AuthedRequest, res) => {
 
     const seriesByRange: Record<string, { day: string; calls: number }[]> = {
       '7D': [
-        { day: 'Mon', calls: 120 },
-        { day: 'Tue', calls: 340 },
-        { day: 'Wed', calls: 290 },
-        { day: 'Thu', calls: 620 },
-        { day: 'Fri', calls: 540 },
-        { day: 'Sat', calls: 1200 },
-        { day: 'Sun', calls: 980 + convs.length },
+        { day: 'Mon', calls: 30 },
+        { day: 'Tue', calls: 85 },
+        { day: 'Wed', calls: 73 },
+        { day: 'Thu', calls: 155 },
+        { day: 'Fri', calls: 135 },
+        { day: 'Sat', calls: 300 },
+        { day: 'Sun', calls: 245 + convs.length },
       ],
       '30D': [
-        { day: 'Wk 1', calls: 840 },
-        { day: 'Wk 2', calls: 1120 },
-        { day: 'Wk 3', calls: 1460 },
-        { day: 'Wk 4', calls: 1890 + convs.length },
+        { day: 'Wk 1', calls: 210 },
+        { day: 'Wk 2', calls: 280 },
+        { day: 'Wk 3', calls: 365 },
+        { day: 'Wk 4', calls: 473 + convs.length },
       ],
       '90D': [
-        { day: 'Oct', calls: 2400 },
-        { day: 'Nov', calls: 3650 },
-        { day: 'Dec', calls: 4820 + convs.length },
+        { day: 'Oct', calls: 600 },
+        { day: 'Nov', calls: 913 },
+        { day: 'Dec', calls: 1205 + convs.length },
       ],
     };
 
     res.json({
       kpis: {
-        totalCalls: range === '7D' ? totalCalls : range === '30D' ? 5310 + convs.length : 14890 + convs.length,
+        totalCalls: range === '7D' ? totalCalls : range === '30D' ? 1328 + convs.length : 3723 + convs.length,
         avgDuration: '2.5 min',
         satisfaction: '95%',
         tasksCompleted: '92%',
@@ -156,11 +156,12 @@ workspaceRouter.get('/analytics', async (req: AuthedRequest, res) => {
 // Profile
 workspaceRouter.patch('/profile', async (req: AuthedRequest, res) => {
   try {
-    const { name, email, bio } = req.body ?? {};
+    const { name, email, bio, avatarUrl } = req.body ?? {};
     const updated = await db.updateUser(req.auth!.userId, {
       ...(name ? { name: String(name).trim() } : {}),
       ...(email ? { email: String(email).toLowerCase().trim() } : {}),
       ...(bio !== undefined ? { bio: String(bio) } : {}),
+      ...(avatarUrl !== undefined ? { avatar_url: String(avatarUrl) } : {}),
     });
     if (!updated) {
       res.status(404).json({ error: 'User not found' });
@@ -196,8 +197,58 @@ workspaceRouter.put('/settings', async (req: AuthedRequest, res) => {
       noise_suppression: Boolean(b.noiseSuppression),
       desktop_notifications: Boolean(b.desktopNotifications),
       usage_telemetry: Boolean(b.usageTelemetry),
+      theme: String(b.theme || 'midnight-neon'),
+      preferred_voice: String(b.preferredVoice || ''),
     });
     res.json({ settings: serializeSettings(saved) });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+// Voice Recordings (stored in DB per user)
+workspaceRouter.get('/recordings', async (req: AuthedRequest, res) => {
+  try {
+    const rows = await db.listRecordings(req.auth!.userId);
+    res.json({
+      recordings: rows.map((r) => ({
+        id: r.id,
+        conversationId: r.conversation_id,
+        title: r.title,
+        audioDataUrl: r.audio_data_url,
+        durationSec: r.duration_sec,
+        createdAt: r.created_at,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+workspaceRouter.post('/recordings', async (req: AuthedRequest, res) => {
+  try {
+    const { conversationId, title, audioDataUrl, durationSec } = req.body ?? {};
+    if (!audioDataUrl || typeof audioDataUrl !== 'string') {
+      res.status(400).json({ error: 'audioDataUrl is required.' });
+      return;
+    }
+    const saved = await db.saveRecording({
+      user_id: req.auth!.userId,
+      conversation_id: conversationId ? String(conversationId) : null,
+      title: String(title || 'Voice Recording').slice(0, 80),
+      audio_data_url: audioDataUrl,
+      duration_sec: Math.max(1, Math.round(Number(durationSec || 3))),
+    });
+    res.status(201).json({
+      recording: {
+        id: saved.id,
+        conversationId: saved.conversation_id,
+        title: saved.title,
+        audioDataUrl: saved.audio_data_url,
+        durationSec: saved.duration_sec,
+        createdAt: saved.created_at,
+      },
+    });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }

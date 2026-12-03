@@ -1,15 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { Download, Lock, Pause, Play, Search } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Download, Lock, Mic, Pause, Play, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getAuthToken } from '../lib/api';
+import { apiFetch, getAuthToken } from '../lib/api';
+import { speakWithStudioVoice } from '../lib/voiceSynthesis';
+import type { VoiceRecordingItem } from '../types';
 
 export const HistoryPage: React.FC = () => {
-  const { conversations, user, navigate, showToast, searchQuery } = useApp();
+  const { conversations, user, settings, navigate, showToast, searchQuery } = useApp();
   const [localSearch, setLocalSearch] = useState('');
   const [timeframe, setTimeframe] = useState<'all' | 'today' | 'week'>('all');
   const [selectedId, setSelectedId] = useState(conversations[0]?.id ?? '');
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progressSec, setProgressSec] = useState(6);
+  const [progressSec, setProgressSec] = useState(0);
+  const [recordings, setRecordings] = useState<VoiceRecordingItem[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    void apiFetch<{ recordings: VoiceRecordingItem[] }>('/recordings')
+      .then((res) => {
+        if (Array.isArray(res.recordings)) setRecordings(res.recordings);
+      })
+      .catch(() => {});
+  }, [conversations.length]);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
 
   const query = (localSearch || searchQuery).toLowerCase().trim();
   const filtered = conversations.filter((c) => {
@@ -19,6 +39,13 @@ export const HistoryPage: React.FC = () => {
   });
 
   const activeConv = filtered.find((c) => c.id === selectedId) ?? filtered[0] ?? conversations[0];
+  const matchingRec = activeConv
+    ? recordings.find(
+        (r) =>
+          r.conversationId === activeConv.id ||
+          r.title.toLowerCase().slice(0, 20) === activeConv.title.toLowerCase().slice(0, 20)
+      )
+    : undefined;
 
   useEffect(() => {
     if (!isPlaying || !activeConv) return;
@@ -33,6 +60,53 @@ export const HistoryPage: React.FC = () => {
     }, 1000);
     return () => clearInterval(id);
   }, [isPlaying, activeConv]);
+
+  const stopPlayback = () => {
+    try {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      window.speechSynthesis?.cancel();
+    } catch {}
+    setIsPlaying(false);
+  };
+
+  const togglePlay = async () => {
+    if (!activeConv) return;
+    if (isPlaying) {
+      stopPlayback();
+      return;
+    }
+
+    if (matchingRec?.audioDataUrl) {
+      const audio = new Audio(matchingRec.audioDataUrl);
+      if (typeof (audio as any).setSinkId === 'function' && navigator.mediaDevices?.enumerateDevices) {
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          const out = devs.find((d) => d.kind === 'audiooutput' && d.label === settings.speakerDevice);
+          if (out?.deviceId) await (audio as any).setSinkId(out.deviceId);
+        } catch {}
+      }
+      audioRef.current = audio;
+      audio.onended = () => setIsPlaying(false);
+      setIsPlaying(true);
+      void audio.play().catch(() => setIsPlaying(false));
+      return;
+    }
+
+    const aiReply = [...activeConv.messages].reverse().find((m) => m.sender === 'ai')?.text || activeConv.title;
+    setIsPlaying(true);
+    void speakWithStudioVoice(aiReply, {
+      lang: settings.defaultLanguage.toLowerCase().includes('hindi') ? 'hi-IN' : 'en-US',
+      rate: settings.speechRate,
+      preferredVoiceURI: settings.preferredVoice,
+      speakerDevice: settings.speakerDevice,
+      onAudioCreated: (audio) => {
+        audioRef.current = audio;
+      },
+      onEnd: () => setIsPlaying(false),
+      onError: () => setIsPlaying(false),
+    });
+  };
 
   const handleExport = async () => {
     if (!activeConv) return;
@@ -76,7 +150,9 @@ export const HistoryPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-bold text-white">Conversation History</h1>
-          <p className="text-sm text-[#B4B2DC]">Your past conversations</p>
+          <p className="text-sm text-[#B4B2DC]">
+            Stored transcripts & voice recordings ({recordings.length} mic clip{recordings.length === 1 ? '' : 's'} in DB)
+          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -114,8 +190,8 @@ export const HistoryPage: React.FC = () => {
                 key={conv.id}
                 type="button"
                 onClick={() => {
+                  stopPlayback();
                   setSelectedId(conv.id);
-                  setIsPlaying(false);
                   setProgressSec(0);
                 }}
                 className={`w-full flex items-center justify-between gap-4 p-4 rounded-2xl border text-left transition cursor-pointer ${
@@ -150,6 +226,31 @@ export const HistoryPage: React.FC = () => {
             );
           })}
 
+          {recordings.length > 0 && (
+            <div className="rounded-2xl bg-[#15123A] border border-[#2D2A6E] p-4 space-y-2.5">
+              <p className="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+                <Mic className="w-3.5 h-3.5" />
+                <span>Saved Microphone Recordings ({recordings.length})</span>
+              </p>
+              <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                {recordings.map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-white truncate">{rec.title}</p>
+                      <p className="text-[11px] text-[#7C7AAE]">
+                        {rec.durationSec}s • {new Date(rec.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <audio controls src={rec.audioDataUrl} className="h-8 max-w-[180px]" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {filtered.length === 0 && (
             <div className="p-8 rounded-2xl bg-[#15123A] border border-[#2D2A6E] text-center text-sm text-[#B4B2DC]">
               No matching conversations found.
@@ -161,27 +262,31 @@ export const HistoryPage: React.FC = () => {
         {activeConv && (
           <div className="rounded-[20px] bg-[#15123A] border border-[#2D2A6E] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
-                  <div className="flex items-center gap-0.5">
-                    <span className="w-0.5 h-3 bg-cyan-400 rounded-full" />
-                    <span className="w-0.5 h-5 bg-violet-400 rounded-full" />
-                    <span className="w-0.5 h-3.5 bg-cyan-400 rounded-full" />
+              <div className="flex items-center justify-between gap-3.5">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
+                    <div className="flex items-center gap-0.5">
+                      <span className="w-0.5 h-3 bg-cyan-400 rounded-full" />
+                      <span className="w-0.5 h-5 bg-violet-400 rounded-full" />
+                      <span className="w-0.5 h-3.5 bg-cyan-400 rounded-full" />
+                    </div>
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">{activeConv.title}</h2>
+                    <p className="text-xs text-[#B4B2DC]">{activeConv.dateLabel}</p>
                   </div>
                 </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-white">{activeConv.title}</h2>
-                  <p className="text-xs text-[#B4B2DC]">{activeConv.dateLabel}</p>
-                </div>
+                {matchingRec && (
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300">
+                    Audio Clip in DB
+                  </span>
+                )}
               </div>
 
               <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
                 {activeConv.messages.map((m) =>
                   m.sender === 'user' ? (
-                    <div
-                      key={m.id}
-                      className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0F0C2E]"
-                    >
+                    <div key={m.id} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0F0C2E]">
                       <span className="w-7 h-7 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#4F46E5] flex items-center justify-center text-xs font-bold shrink-0">
                         {user.name.charAt(0).toUpperCase()}
                       </span>
@@ -204,7 +309,7 @@ export const HistoryPage: React.FC = () => {
             <div className="flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#0F0C2E] border border-[#2D2A6E]">
               <button
                 type="button"
-                onClick={() => setIsPlaying((p) => !p)}
+                onClick={togglePlay}
                 className="w-9 h-9 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#4F46E5] flex items-center justify-center text-white cursor-pointer shrink-0"
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}

@@ -1,11 +1,67 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Mic } from 'lucide-react';
 import { KPICard } from '../components/KPICard';
 import { useApp } from '../context/AppContext';
+import { apiFetch, getAuthToken } from '../lib/api';
+
+function getTimeGreeting(date = new Date()): string {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'Good Morning';
+  if (hour >= 12 && hour < 17) return 'Good Afternoon';
+  if (hour >= 17 && hour < 21) return 'Good Evening';
+  return 'Good Night';
+}
+
+interface LiveObservability {
+  totalTurns: number;
+  resolvedCalls: number;
+  taskCompletionPct: number;
+  avgLatencyMs: number;
+}
 
 export const DashboardPage: React.FC = () => {
   const { user, navigate, activities, conversations } = useApp();
-  const firstName = user.name.split(' ')[0];
+  const firstName = user.name?.trim().split(/\s+/)[0] || 'there';
+  const [greeting, setGreeting] = useState(() => getTimeGreeting());
+  const [liveObs, setLiveObs] = useState<LiveObservability | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setGreeting(getTimeGreeting()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let active = true;
+    const loadMetrics = () => {
+      void apiFetch<{ observability?: LiveObservability }>('/techcare/overview')
+        .then((res) => {
+          if (active && res.observability) setLiveObs(res.observability);
+        })
+        .catch(() => {});
+    };
+    loadMetrics();
+    const poll = setInterval(loadMetrics, 15000);
+    return () => {
+      active = false;
+      clearInterval(poll);
+    };
+  }, [conversations.length]);
+
+  const totalConversations = 310 + conversations.length + (liveObs?.totalTurns ?? 0);
+  const extraMinutes = Math.floor(
+    conversations.reduce((sum, c) => sum + (c.durationSec || 0), 0) / 60
+  );
+  const totalSpeakingMinutes = 728 + extraMinutes;
+  const speakingHours = Math.floor(totalSpeakingMinutes / 60);
+  const speakingMins = String(totalSpeakingMinutes % 60).padStart(2, '0');
+
+  const successRateDisplay =
+    liveObs && liveObs.totalTurns > 0 ? `${liveObs.taskCompletionPct}%` : '94.8%';
+  const avgResponseDisplay =
+    liveObs && liveObs.totalTurns > 0 && liveObs.avgLatencyMs > 0
+      ? `${(liveObs.avgLatencyMs / 1000).toFixed(1)}s`
+      : '1.2s';
 
   const badgeTone = {
     success: 'bg-emerald-500/15 border-emerald-500/45 text-emerald-400',
@@ -19,7 +75,7 @@ export const DashboardPage: React.FC = () => {
       <section className="rounded-[18px] bg-gradient-to-r from-[#15123A] to-[#1E1952] border border-[#2D2A6E] px-7 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-[26px] font-bold text-white tracking-tight">
-            Good Evening, {firstName}!
+            {greeting}, {firstName}!
           </h1>
           <p className="text-sm text-[#B4B2DC]">Your AI voice assistant is ready to help you.</p>
         </div>
@@ -44,13 +100,18 @@ export const DashboardPage: React.FC = () => {
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KPICard
           title="Total Conversations"
-          value={(1244 + conversations.length).toLocaleString()}
-          delta="↑ +12%"
+          value={totalConversations.toLocaleString()}
+          delta="↑ +3%"
           accentColor="purple"
         />
-        <KPICard title="Total Speaking Time" value="48h 32m" delta="↑ +18%" accentColor="cyan" />
-        <KPICard title="Success Rate" value="94.8%" delta="↑ +4.2%" accentColor="green" />
-        <KPICard title="Avg Response" value="1.2s" delta="↓ -0.1s" accentColor="amber" />
+        <KPICard
+          title="Total Speaking Time"
+          value={`${speakingHours}h ${speakingMins}m`}
+          delta="↑ +4.5%"
+          accentColor="cyan"
+        />
+        <KPICard title="Success Rate" value={successRateDisplay} delta="↑ +4.2%" accentColor="green" />
+        <KPICard title="Avg Response" value={avgResponseDisplay} delta="↓ -0.1s" accentColor="amber" />
       </section>
 
       {/* Bottom 2-column grid */}
@@ -89,24 +150,30 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            {activities.slice(0, 4).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]/70"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{item.title}</p>
-                  <p className="text-[11px] text-[#7C7AAE]">{item.time}</p>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full border text-xs font-semibold shrink-0 ${
-                    badgeTone[item.tone]
-                  }`}
-                >
-                  {item.badge}
-                </span>
+            {activities.length === 0 ? (
+              <div className="px-4 py-6 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]/70 text-center text-xs text-[#B4B2DC]">
+                No recent activity yet. Start a voice session to see your latest interactions here!
               </div>
-            ))}
+            ) : (
+              activities.slice(0, 4).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E]/70"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-white truncate">{item.title}</p>
+                    <p className="text-[11px] text-[#7C7AAE]">{item.time}</p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full border text-xs font-semibold shrink-0 ${
+                      badgeTone[item.tone]
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </section>

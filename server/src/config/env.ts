@@ -17,7 +17,7 @@ export const env = {
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET?.trim() || '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || '',
   elevenLabsApiKey: process.env.ELEVENLABS_API_KEY?.trim() || '',
-  elevenLabsVoiceId: process.env.ELEVENLABS_VOICE_ID?.trim() || '21m00Tcm4TlvDq8ikWAM',
+  elevenLabsVoiceId: process.env.ELEVENLABS_VOICE_ID?.trim() || 'EXAVITQu4vr4xnSDxMaL',
 };
 
 export const capabilities = {

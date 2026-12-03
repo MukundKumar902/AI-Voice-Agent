@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Volume2 } from 'lucide-react';
 import { RobotAvatarIllustration } from '../components/RobotAvatarIllustration';
 import { useApp } from '../context/AppContext';
 import { PLAN_LIMITS } from '../data/mockData';
+import { speakWithStudioVoice } from '../lib/voiceSynthesis';
 import type { AIAgent } from '../types';
 
 export const AgentsPage: React.FC = () => {
-  const { agents, activeAgentId, setActiveAgentId, addAgent, user, navigate, showToast } = useApp();
+  const { agents, activeAgentId, setActiveAgentId, addAgent, user, settings, navigate, showToast } = useApp();
   const [name, setName] = useState('My Assistant');
   const [personality, setPersonality] = useState('Friendly & Helpful');
   const [language, setLanguage] = useState<'English (US)' | 'Hindi (IN)'>('English (US)');
@@ -18,23 +19,26 @@ export const AgentsPage: React.FC = () => {
 
   const maxAgents = PLAN_LIMITS[user.plan].maxAgents;
 
-  const cycleAvatar = () => {
-    const order: AIAgent['avatarVariant'][] = ['nova', 'cyber', 'aura'];
-    const idx = order.indexOf(avatarVariant);
-    setAvatarVariant(order[(idx + 1) % order.length]);
-  };
+  useEffect(() => {
+    const order: AIAgent['avatarVariant'][] = ['nova', 'cyber', 'aura', 'pulse'];
+    const id = setInterval(() => {
+      setAvatarVariant((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+    }, 500);
+    return () => clearInterval(id);
+  }, []);
 
   const handleTestVoice = () => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const sample =
-        language === 'Hindi (IN)'
-          ? `Namaste! Main ${name} hoon, aapka Voice.ai assistant.`
-          : `Hi! I am ${name}, configured with ${voiceStyle} voice style.`;
-      const u = new SpeechSynthesisUtterance(sample);
-      u.lang = language === 'Hindi (IN)' ? 'hi-IN' : 'en-US';
-      window.speechSynthesis.speak(u);
-    }
+    const sample =
+      language === 'Hindi (IN)'
+        ? `Namaste! Main ${name} hoon, aapka Voice.ai assistant.`
+        : `Hi! I am ${name}, configured with ${voiceStyle} voice style.`;
+    void speakWithStudioVoice(sample, {
+      lang: language === 'Hindi (IN)' ? 'hi-IN' : 'en-US',
+      rate: settings.speechRate,
+      voiceStyle,
+      preferredVoiceURI: settings.preferredVoice,
+      speakerDevice: settings.speakerDevice,
+    });
     showToast(`Playing ${voiceStyle} voice preview for "${name}"`);
   };
 
@@ -73,15 +77,10 @@ export const AgentsPage: React.FC = () => {
           <RobotAvatarIllustration variant={avatarVariant} size={205} />
           <div>
             <h2 className="text-lg font-semibold text-white">{name || 'Nova Voice Bot'}</h2>
-            <p className="text-xs font-medium text-cyan-400">AI Assistant Persona • {avatarVariant.toUpperCase()}</p>
+            <p className="text-xs font-medium text-cyan-400">
+              AI Assistant Persona • {avatarVariant.toUpperCase()} (Auto Loop)
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={cycleAvatar}
-            className="h-11 px-6 rounded-xl bg-[#0F0C2E] border border-[#2D2A6E] hover:border-violet-500 text-xs font-semibold text-white cursor-pointer transition"
-          >
-            Change Avatar
-          </button>
 
           {/* Saved Agents quick switcher */}
           <div className="w-full pt-3 border-t border-[#2D2A6E] space-y-2 text-left">
