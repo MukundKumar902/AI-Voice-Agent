@@ -1,22 +1,27 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
 import { db } from '../lib/store.js';
 import { serializeUser } from '../lib/serializers.js';
 import { requireAuth, signToken, type AuthedRequest } from '../middleware/auth.js';
 
 export const authRouter = Router();
 
-interface OAuthChallenge {
-  challengeId: string;
+interface OAuthChallengePayload {
+  jti: string;
   provider: 'google' | 'github';
   email: string;
   name: string;
-  code: string;
-  expiresAt: number;
+  codeHash: string;
 }
 
-const oauthChallenges = new Map<string, OAuthChallenge>();
+const usedChallengeIds = new Set<string>();
+
+function hashOtp(code: string): string {
+  return crypto.createHash('sha256').update(code).digest('hex');
+}
 
 function maskEmail(email: string): string {
   const [local, domain] = email.split('@');
@@ -98,7 +103,6 @@ authRouter.post('/oauth/challenge', async (req, res) => {
     }
 
     const code = String(crypto.randomInt(100000, 999999));
-    const challengeId = crypto.randomUUID();
     const derivedName =
       rawName ||
       rawEmail
@@ -106,14 +110,14 @@ authRouter.post('/oauth/challenge', async (req, res) => {
         .replace(/[._-]+/g, ' ')
         .replace(/\b\w/g, (c) => c.toUpperCase());
 
-    oauthChallenges.set(challengeId, {
-      challengeId,
+    const payload: OAuthChallengePayload = {
+      jti: crypto.randomUUID(),
       provider: rawProvider,
       email: rawEmail,
       name: derivedName,
-      code,
-      expiresAt: Date.now() + 5 * 60 * 1000,
-    });
+      codeHash: hashOtp(code),
+    };
+    const challengeId = jwt.sign(payload, env.jwtSecret, { expiresIn: '5m' });
 
     res.json({
       challengeId,
@@ -131,20 +135,26 @@ authRouter.post('/oauth/verify', async (req, res) => {
   try {
     const challengeId = String(req.body?.challengeId ?? '').trim();
     const code = String(req.body?.code ?? '').trim();
-    const challenge = oauthChallenges.get(challengeId);
 
-    if (!challenge || challenge.expiresAt < Date.now()) {
-      oauthChallenges.delete(challengeId);
+    let challenge: OAuthChallengePayload;
+    try {
+      challenge = jwt.verify(challengeId, env.jwtSecret) as OAuthChallengePayload;
+    } catch {
       res.status(401).json({ error: 'Verification session expired. Please request a new code.' });
       return;
     }
 
-    if (!code || code !== challenge.code) {
+    if (usedChallengeIds.has(challenge.jti)) {
+      res.status(401).json({ error: 'Verification code already used. Please request a new code.' });
+      return;
+    }
+
+    if (!code || hashOtp(code) !== challenge.codeHash) {
       res.status(401).json({ error: 'Invalid verification code. Please check the 6-digit code and try again.' });
       return;
     }
 
-    oauthChallenges.delete(challengeId);
+    usedChallengeIds.add(challenge.jti);
 
     let user = await db.findUserByEmail(challenge.email);
     if (!user) {

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
@@ -6,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { supabaseAdmin } from './supabase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LOCAL_DB_PATH = path.resolve(__dirname, '../../data/db.json');
-const AVATARS_PATH = path.resolve(__dirname, '../../data/avatars.json');
-const SETTINGS_EXTRA_PATH = path.resolve(__dirname, '../../data/settings-extra.json');
-const RECORDINGS_PATH = path.resolve(__dirname, '../../data/recordings.json');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'voice-ai-data') : path.resolve(__dirname, '../../data');
+const LOCAL_DB_PATH = path.join(DATA_DIR, 'db.json');
+const AVATARS_PATH = path.join(DATA_DIR, 'avatars.json');
+const SETTINGS_EXTRA_PATH = path.join(DATA_DIR, 'settings-extra.json');
+const RECORDINGS_PATH = path.join(DATA_DIR, 'recordings.json');
 
 function readJsonMap<T>(filePath: string, fallback: T): T {
   try {

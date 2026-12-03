@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,10 @@ import { INITIAL_KB_DOCS, type KBEntry } from './kb.js';
 import { supabaseAdmin } from './supabase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TECHCARE_DB_PATH = path.resolve(__dirname, '../../data/techcare.json');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const TECHCARE_DB_PATH = IS_SERVERLESS
+  ? path.join(os.tmpdir(), 'voice-ai-data', 'techcare.json')
+  : path.resolve(__dirname, '../../data/techcare.json');
 
 export interface Appointment {
   id: string;
