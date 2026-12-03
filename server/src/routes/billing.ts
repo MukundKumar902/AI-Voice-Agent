@@ -16,37 +16,44 @@ billingRouter.post('/create-order', requireAuth, async (req: AuthedRequest, res)
     const amountPaise = amountInr * 100;
 
     if (capabilities.razorpay) {
-      const rzp = new Razorpay({
-        key_id: env.razorpayKeyId,
-        key_secret: env.razorpayKeySecret,
-      });
-      const order = await rzp.orders.create({
-        amount: amountPaise,
-        currency: 'INR',
-        receipt: `voiceai_${Date.now()}`,
-        notes: { userId: req.auth!.userId, billingCycle, plan: 'pro' },
-      });
+      try {
+        const rzp = new Razorpay({
+          key_id: env.razorpayKeyId,
+          key_secret: env.razorpayKeySecret,
+        });
+        const order = await rzp.orders.create({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt: `voiceai_${Date.now()}`,
+          notes: { userId: req.auth!.userId, billingCycle, plan: 'pro' },
+        });
 
-      await db.createOrder({
-        user_id: req.auth!.userId,
-        provider: 'razorpay',
-        order_id: order.id,
-        plan: 'pro',
-        billing_cycle: billingCycle,
-        amount_inr: amountInr,
-        status: 'created',
-      });
+        await db.createOrder({
+          user_id: req.auth!.userId,
+          provider: 'razorpay',
+          order_id: order.id,
+          plan: 'pro',
+          billing_cycle: billingCycle,
+          amount_inr: amountInr,
+          status: 'created',
+        });
 
-      res.json({
-        mode: 'live',
-        keyId: env.razorpayKeyId,
-        orderId: order.id,
-        amountPaise,
-        amountInr,
-        currency: 'INR',
-        billingCycle,
-      });
-      return;
+        res.json({
+          mode: 'live',
+          keyId: env.razorpayKeyId,
+          orderId: order.id,
+          amountPaise,
+          amountInr,
+          currency: 'INR',
+          billingCycle,
+        });
+        return;
+      } catch (rzpErr: any) {
+        console.warn(
+          'Razorpay live order creation failed, falling back to demo checkout:',
+          rzpErr?.error?.description || rzpErr?.message || rzpErr
+        );
+      }
     }
 
     // Demo Checkout fallback when RAZORPAY_KEY_ID/SECRET are empty
@@ -69,8 +76,9 @@ billingRouter.post('/create-order', requireAuth, async (req: AuthedRequest, res)
       currency: 'INR',
       billingCycle,
     });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+  } catch (err: any) {
+    const msg = err?.error?.description || err?.message || JSON.stringify(err);
+    res.status(500).json({ error: msg });
   }
 });
 
@@ -114,8 +122,9 @@ billingRouter.post('/verify', requireAuth, async (req: AuthedRequest, res) => {
     }
 
     res.json({ ok: true, user: serializeUser(updated) });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+  } catch (err: any) {
+    const msg = err?.error?.description || err?.message || JSON.stringify(err);
+    res.status(500).json({ error: msg });
   }
 });
 
@@ -127,8 +136,9 @@ billingRouter.post('/downgrade-demo', requireAuth, async (req: AuthedRequest, re
       subscription_status: 'active',
     });
     res.json({ ok: true, user: updated ? serializeUser(updated) : null });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+  } catch (err: any) {
+    const msg = err?.error?.description || err?.message || JSON.stringify(err);
+    res.status(500).json({ error: msg });
   }
 });
 
@@ -156,7 +166,8 @@ billingRouter.post('/webhook/razorpay', async (req: Request & { rawBody?: Buffer
       }
     }
     res.json({ received: true });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+  } catch (err: any) {
+    const msg = err?.error?.description || err?.message || JSON.stringify(err);
+    res.status(500).json({ error: msg });
   }
 });

@@ -12,14 +12,17 @@ export interface GeminiTurnInput {
 }
 
 export async function generateVoiceReply(input: GeminiTurnInput): Promise<{ reply: string; model: string }> {
-  const model = input.plan === 'pro' ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+  const candidates =
+    input.plan === 'pro'
+      ? ['gemini-pro-latest', 'gemini-3-flash-preview', 'gemini-flash-latest']
+      : ['gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
 
   if (!capabilities.gemini) {
     const isHindi = input.language.toLowerCase().includes('hindi');
     const demoReply = isHindi
       ? `Namaste! Main ${input.agentName} hoon (${input.personality}). Aapne pucha: "${input.prompt}". (Demo mode chal raha hai — live Gemini AI replies ke liye .env me GEMINI_API_KEY add karein.)`
       : `I'm ${input.agentName} (${input.personality}). Here's my response to "${input.prompt}": your Voice.ai backend is connected! Add GEMINI_API_KEY in .env to enable live Gemini responses.`;
-    return { reply: demoReply, model: `${model} (demo)` };
+    return { reply: demoReply, model: `${candidates[0]} (demo)` };
   }
 
   const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
@@ -38,15 +41,23 @@ export async function generateVoiceReply(input: GeminiTurnInput): Promise<{ repl
 
   const fullPrompt = contextLines ? `${contextLines}\nUser: ${input.prompt}` : input.prompt;
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: fullPrompt,
-    config: {
-      systemInstruction: systemPrompt,
-      temperature: 0.7,
-    },
-  });
+  let lastErr: unknown = null;
+  for (const model of candidates) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: fullPrompt,
+        config: {
+          systemInstruction: systemPrompt,
+          temperature: 0.7,
+        },
+      });
+      const text = response.text?.trim();
+      if (text) return { reply: text, model };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
 
-  const text = response.text?.trim() || 'Sorry, I could not generate a response right now.';
-  return { reply: text, model };
+  throw lastErr instanceof Error ? lastErr : new Error('Gemini API request failed across all candidate models.');
 }
