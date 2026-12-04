@@ -12,10 +12,10 @@ export const AppointmentsPage: React.FC = () => {
   const [kbDocs, setKbDocs] = useState<KBDocItem[]>([]);
   const [openSlotsTomorrow, setOpenSlotsTomorrow] = useState<string[]>(['10:00 AM', '02:00 PM', '04:00 PM']);
   const [tomorrowDate, setTomorrowDate] = useState('');
-  const [service, setService] = useState('Hardware & Thermal Diagnostics');
-  const [deviceModel, setDeviceModel] = useState('Dell XPS 15');
-  const [slotTime, setSlotTime] = useState('02:00 PM');
-  const [phone, setPhone] = useState('9876543210');
+  const [service, setService] = useState('');
+  const [deviceModel, setDeviceModel] = useState('');
+  const [slotTime, setSlotTime] = useState('');
+  const [phone, setPhone] = useState('');
 
   const loadData = async () => {
     try {
