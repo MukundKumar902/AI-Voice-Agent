@@ -46,11 +46,15 @@ export const TECHCARE_MCP_TOOLS = [
   },
   {
     name: 'check_available_slots',
-    description: 'Check real available appointment time slots for a date (YYYY-MM-DD).',
+    description:
+      'Check real available appointment time slots for a date (YYYY-MM-DD), optionally filtering by a specific requestedTime or a startTime–endTime time period. ALWAYS call this BEFORE book_appointment.',
     inputSchema: {
       type: 'object',
       properties: {
         slotDate: { type: 'string', description: 'Target date in YYYY-MM-DD format' },
+        requestedTime: { type: 'string', description: 'Optional specific time requested by caller e.g. 10:00 AM or 03:00 PM' },
+        startTime: { type: 'string', description: 'Optional start of requested time period e.g. 10:00 AM' },
+        endTime: { type: 'string', description: 'Optional end of requested time period e.g. 02:00 PM' },
       },
       required: ['slotDate'],
     },
@@ -58,7 +62,7 @@ export const TECHCARE_MCP_TOOLS = [
   {
     name: 'book_appointment',
     description:
-      'Book a TechCare appointment in the database. NEVER claim an appointment is booked unless this tool returns ok: true.',
+      'Book a TechCare appointment in the database AFTER checking availability with check_available_slots. NEVER claim an appointment is booked unless this tool returns ok: true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -67,37 +71,42 @@ export const TECHCARE_MCP_TOOLS = [
         service: { type: 'string', description: 'Service name e.g. Hardware & Thermal Diagnostics' },
         deviceModel: { type: 'string', description: 'Laptop or PC model' },
         slotDate: { type: 'string', description: 'YYYY-MM-DD' },
-        slotTime: { type: 'string', description: 'e.g. 10:00 AM, 11:30 AM, 02:00 PM, 04:00 PM, 06:00 PM' },
+        slotTime: { type: 'string', description: 'Exact requested slot time (e.g. 10:00 AM, 11:30 AM, 02:00 PM, 03:00 PM, 04:00 PM, 06:00 PM)' },
       },
       required: ['customerName', 'customerPhone', 'service', 'slotDate', 'slotTime'],
     },
   },
   {
     name: 'reschedule_appointment',
-    description: 'Reschedule an existing appointment after verifying caller identity.',
+    description:
+      'Reschedule an existing appointment after verifying caller identity. Can match by bookingCode (e.g. TC-1042) OR by oldDate + oldTime.',
     inputSchema: {
       type: 'object',
       properties: {
-        bookingCode: { type: 'string', description: 'Booking code e.g. TC-1042' },
+        bookingCode: { type: 'string', description: 'Booking code e.g. TC-1042 (optional if oldDate/oldTime provided)' },
         verifiedPhone: { type: 'string', description: 'Verified caller phone number' },
+        oldDate: { type: 'string', description: 'Original YYYY-MM-DD date if bookingCode is unknown' },
+        oldTime: { type: 'string', description: 'Original time slot e.g. 10:00 AM if bookingCode is unknown' },
         newDate: { type: 'string', description: 'New YYYY-MM-DD date' },
         newTime: { type: 'string', description: 'New time slot' },
       },
-      required: ['bookingCode', 'verifiedPhone', 'newDate', 'newTime'],
+      required: ['verifiedPhone', 'newDate', 'newTime'],
     },
   },
   {
     name: 'cancel_appointment',
     description:
-      'Cancel an existing appointment after verifying caller identity AND getting explicit verbal confirmation (confirmedByCaller=true).',
+      'Cancel an existing appointment after verifying caller identity AND getting explicit verbal confirmation (confirmedByCaller=true). Can match by bookingCode (TC-xxxx) OR by slotDate + slotTime.',
     inputSchema: {
       type: 'object',
       properties: {
-        bookingCode: { type: 'string', description: 'Booking code e.g. TC-1042' },
+        bookingCode: { type: 'string', description: 'Booking code e.g. TC-1042 (optional if slotDate/slotTime provided)' },
         verifiedPhone: { type: 'string', description: 'Verified caller phone number' },
+        slotDate: { type: 'string', description: 'Target YYYY-MM-DD date if bookingCode is not given' },
+        slotTime: { type: 'string', description: 'Target slot time e.g. 10:00 AM if bookingCode is not given' },
         confirmedByCaller: { type: 'boolean', description: 'Must be true only after caller explicitly confirms cancellation' },
       },
-      required: ['bookingCode', 'verifiedPhone', 'confirmedByCaller'],
+      required: ['verifiedPhone', 'confirmedByCaller'],
     },
   },
   {
@@ -143,7 +152,12 @@ export const GEMINI_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     description: TECHCARE_MCP_TOOLS[2].description,
     parameters: {
       type: Type.OBJECT,
-      properties: { slotDate: { type: Type.STRING } },
+      properties: {
+        slotDate: { type: Type.STRING },
+        requestedTime: { type: Type.STRING },
+        startTime: { type: Type.STRING },
+        endTime: { type: Type.STRING },
+      },
       required: ['slotDate'],
     },
   },
@@ -171,10 +185,12 @@ export const GEMINI_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
       properties: {
         bookingCode: { type: Type.STRING },
         verifiedPhone: { type: Type.STRING },
+        oldDate: { type: Type.STRING },
+        oldTime: { type: Type.STRING },
         newDate: { type: Type.STRING },
         newTime: { type: Type.STRING },
       },
-      required: ['bookingCode', 'verifiedPhone', 'newDate', 'newTime'],
+      required: ['verifiedPhone', 'newDate', 'newTime'],
     },
   },
   {
@@ -185,9 +201,11 @@ export const GEMINI_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
       properties: {
         bookingCode: { type: Type.STRING },
         verifiedPhone: { type: Type.STRING },
+        slotDate: { type: Type.STRING },
+        slotTime: { type: Type.STRING },
         confirmedByCaller: { type: Type.BOOLEAN },
       },
-      required: ['bookingCode', 'verifiedPhone', 'confirmedByCaller'],
+      required: ['verifiedPhone', 'confirmedByCaller'],
     },
   },
   {
@@ -266,9 +284,16 @@ export async function executeTechCareTool(
 
     case 'check_available_slots': {
       const date = String(args.slotDate || getTomorrowIso());
-      const slots = techcareStore.getAvailableSlots(date);
+      const slots = techcareStore.getAvailableSlots(date, {
+        requestedTime: args.requestedTime ? String(args.requestedTime) : undefined,
+        startTime: args.startTime ? String(args.startTime) : undefined,
+        endTime: args.endTime ? String(args.endTime) : undefined,
+      });
       result = { ok: true, ...slots };
-      summary = `${slots.availableSlots.length} open slot(s) on ${slots.date}`;
+      const periodNote = slots.matchingSlotsInPeriod
+        ? ` | ${slots.matchingSlotsInPeriod.length} in requested window`
+        : '';
+      summary = `${slots.availableSlots.length} open slot(s) on ${slots.date}${periodNote}`;
       break;
     }
 
@@ -303,8 +328,10 @@ export async function executeTechCareTool(
     case 'reschedule_appointment': {
       const phone = String(args.verifiedPhone || chaos.callerVerifiedPhone || '');
       const res = await techcareStore.rescheduleAppointment({
-        bookingCode: String(args.bookingCode || ''),
+        bookingCode: args.bookingCode ? String(args.bookingCode) : undefined,
         verifiedPhone: phone,
+        oldDate: args.oldDate ? String(args.oldDate) : undefined,
+        oldTime: args.oldTime ? String(args.oldTime) : undefined,
         newDate: String(args.newDate || getTomorrowIso()),
         newTime: String(args.newTime || '02:00 PM'),
       });
@@ -317,8 +344,10 @@ export async function executeTechCareTool(
     case 'cancel_appointment': {
       const phone = String(args.verifiedPhone || chaos.callerVerifiedPhone || '');
       const res = await techcareStore.cancelAppointment({
-        bookingCode: String(args.bookingCode || ''),
+        bookingCode: args.bookingCode ? String(args.bookingCode) : undefined,
         verifiedPhone: phone,
+        slotDate: args.slotDate ? String(args.slotDate) : undefined,
+        slotTime: args.slotTime ? String(args.slotTime) : undefined,
         confirmedByCaller: Boolean(args.confirmedByCaller),
       });
       ok = res.ok;

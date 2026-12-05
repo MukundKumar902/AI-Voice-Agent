@@ -99,24 +99,103 @@ export function normalizeSlotTime(raw: string): string {
     const min = m[2] || '00';
     return `${h}:${min} ${m[3].toUpperCase()}`;
   }
+  const h24 = String(raw).trim().match(/\b([01]?\d|2[0-3]):(\d{2})\b/);
+  if (h24) {
+    let hour = Number(h24[1]);
+    const min = h24[2];
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12;
+    return `${String(hour).padStart(2, '0')}:${min} ${ampm}`;
+  }
+  const baje = String(raw).trim().match(/\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*baje\b/i);
+  if (baje) {
+    const hourNum = Number(baje[1]);
+    const min = baje[2] || '00';
+    const ampm = hourNum >= 9 && hourNum <= 11 ? 'AM' : 'PM';
+    return `${String(hourNum).padStart(2, '0')}:${min} ${ampm}`;
+  }
   return String(raw).trim();
 }
 
-export function extractRequestedSlotTime(prompt: string): string | null {
+export function parseTimeToMinutes(timeStr: string): number | null {
+  const norm = normalizeSlotTime(timeStr);
+  const m = norm.match(/^(\d{2}):(\d{2})\s+(AM|PM)$/i);
+  if (!m) return null;
+  let hours = Number(m[1]) % 12;
+  const mins = Number(m[2]);
+  if (m[3].toUpperCase() === 'PM') hours += 12;
+  return hours * 60 + mins;
+}
+
+export function isWithinBusinessHours(timeStr: string): boolean {
+  const mins = parseTimeToMinutes(timeStr);
+  if (mins === null) return false;
+  return mins >= 9 * 60 + 30 && mins <= 20 * 60;
+}
+
+export function extractAllTimes(prompt: string): string[] {
+  const p = String(prompt || '');
+  const matches: Array<{ index: number; value: string }> = [];
+  const ampmRegex = /\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*(am|pm)\b/gi;
+  const bajeRegex = /\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*baje\b/gi;
+
+  for (const m of p.matchAll(ampmRegex)) {
+    matches.push({ index: m.index ?? 0, value: normalizeSlotTime(m[0]) });
+  }
+  for (const m of p.matchAll(bajeRegex)) {
+    const idx = m.index ?? 0;
+    if (!matches.some((x) => Math.abs(x.index - idx) <= 3)) {
+      matches.push({ index: idx, value: normalizeSlotTime(m[0]) });
+    }
+  }
+  matches.sort((a, b) => a.index - b.index);
+  return matches.map((m) => m.value);
+}
+
+export function extractRequestedTimeRange(
+  prompt: string
+): { startTime: string; endTime: string; label?: string } | null {
   const p = String(prompt || '').toLowerCase();
-  if (/\b11[:.]?30\s*(am)?\b/.test(p)) return '11:30 AM';
-  if (/\b10(?::00)?\s*(am)?\b|\b10\s*baje\b/.test(p)) return '10:00 AM';
-  if (/\b(?:0?2(?::00)?\s*pm|14(?::00)?|2\s*baje)\b/.test(p)) return '02:00 PM';
-  if (/\b(?:0?4(?::00)?\s*pm|16(?::00)?|4\s*baje)\b/.test(p)) return '04:00 PM';
-  if (/\b(?:0?6(?::00)?\s*pm|18(?::00)?|6\s*baje)\b/.test(p)) return '06:00 PM';
-  const generic = p.match(/\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*(am|pm)\b/i);
-  return generic ? normalizeSlotTime(generic[0]) : null;
+  const times = extractAllTimes(prompt);
+  const isRescheduleMove = /\b(reschedule|shift|move|badal|change)\b/i.test(p);
+
+  if (times.length >= 2 && !isRescheduleMove && /\b(to|se|and|aur|till|tak|between|beech|-)\b/i.test(p)) {
+    return { startTime: times[0], endTime: times[1] };
+  }
+  if (times.length === 1 && /\b(after|ke baad|baad)\b/i.test(p)) {
+    return { startTime: times[0], endTime: '08:00 PM' };
+  }
+  if (times.length === 1 && /\b(before|se pehle|pehle|tak|till|until)\b/i.test(p)) {
+    return { startTime: '09:30 AM', endTime: times[0] };
+  }
+  if (/\b(morning|subah|savere)\b/i.test(p) && times.length === 0) {
+    return { startTime: '09:30 AM', endTime: '12:00 PM', label: 'morning' };
+  }
+  if (/\b(afternoon|dopahar|dopehar)\b/i.test(p) && times.length === 0) {
+    return { startTime: '12:00 PM', endTime: '04:00 PM', label: 'afternoon' };
+  }
+  if (/\b(evening|shaam|sham)\b/i.test(p) && times.length === 0) {
+    return { startTime: '04:00 PM', endTime: '08:00 PM', label: 'evening' };
+  }
+  return null;
+}
+
+export function extractRequestedSlotTime(prompt: string): string | null {
+  if (extractRequestedTimeRange(prompt)) return null;
+  const times = extractAllTimes(prompt);
+  if (times.length > 0) return times[0];
+  const p = String(prompt || '').toLowerCase();
+  if (/\b11[:.]?30\b/.test(p)) return '11:30 AM';
+  return null;
 }
 
 export function extractRequestedSlotDate(prompt: string): string | null {
   const p = String(prompt || '').toLowerCase();
   const iso = p.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
   if (iso) return iso[1];
+  if (/\b(parso|day after tomorrow)\b/.test(p)) {
+    return new Date(Date.now() + IST_OFFSET_MS + 2 * 86400000).toISOString().slice(0, 10);
+  }
   if (/\b(today|aaj)\b/.test(p)) return getTodayIso();
   if (/\b(tomorrow|kal)\b/.test(p)) return getTomorrowIso();
   return null;
@@ -244,6 +323,46 @@ async function trySyncSupabaseTurnLog(log: TurnLog) {
   } catch {}
 }
 
+function findAppointmentIndex(
+  data: TechCareLocalDB,
+  query: { bookingCode?: string; verifiedPhone?: string; slotDate?: string; slotTime?: string }
+): number {
+  const code = String(query.bookingCode || '').toUpperCase().trim();
+  if (code) {
+    return data.appointments.findIndex((a) => a.booking_code.toUpperCase() === code);
+  }
+  const cleanPhone = String(query.verifiedPhone || '').replace(/\D/g, '').slice(-10);
+  const cleanTime = query.slotTime ? normalizeSlotTime(query.slotTime) : '';
+  const targetDate = query.slotDate || '';
+
+  if (cleanPhone && targetDate && cleanTime) {
+    const exact = data.appointments.findIndex(
+      (a) =>
+        a.customer_phone === cleanPhone &&
+        a.slot_date === targetDate &&
+        a.slot_time === cleanTime &&
+        a.status !== 'cancelled'
+    );
+    if (exact !== -1) return exact;
+  }
+  if (cleanPhone && targetDate) {
+    const byDate = data.appointments.findIndex(
+      (a) => a.customer_phone === cleanPhone && a.slot_date === targetDate && a.status !== 'cancelled'
+    );
+    if (byDate !== -1) return byDate;
+  }
+  if (cleanPhone && cleanTime) {
+    const byTime = data.appointments.findIndex(
+      (a) => a.customer_phone === cleanPhone && a.slot_time === cleanTime && a.status !== 'cancelled'
+    );
+    if (byTime !== -1) return byTime;
+  }
+  if (cleanPhone) {
+    return data.appointments.findIndex((a) => a.customer_phone === cleanPhone && a.status !== 'cancelled');
+  }
+  return -1;
+}
+
 export const techcareStore = {
   getKbDocs(): KBEntry[] {
     return readDB().kbDocs;
@@ -278,14 +397,65 @@ export const techcareStore = {
     return { verified: true, callerName: found.name };
   },
 
-  getAvailableSlots(slotDate: string): { date: string; availableSlots: string[]; bookedSlots: string[] } {
+  getAvailableSlots(
+    slotDate: string,
+    opts?: { requestedTime?: string; startTime?: string; endTime?: string }
+  ): {
+    date: string;
+    availableSlots: string[];
+    bookedSlots: string[];
+    matchingSlotsInPeriod?: string[];
+    requestedTime?: string;
+    requestedTimeAvailable?: boolean;
+    period?: { startTime: string; endTime: string };
+    note?: string;
+  } {
     const data = readDB();
     const targetDate = slotDate || getTomorrowIso();
     const booked = data.appointments
       .filter((a) => a.slot_date === targetDate && a.status !== 'cancelled')
       .map((a) => a.slot_time);
     const available = ALL_SLOTS.filter((s) => !booked.includes(s));
-    return { date: targetDate, availableSlots: available, bookedSlots: booked };
+
+    let requestedTime: string | undefined;
+    let requestedTimeAvailable: boolean | undefined;
+    let note: string | undefined;
+
+    if (opts?.requestedTime) {
+      requestedTime = normalizeSlotTime(opts.requestedTime);
+      if (!isWithinBusinessHours(requestedTime)) {
+        requestedTimeAvailable = false;
+        note = `${requestedTime} is outside TechCare appointment booking hours (9:30 AM – 8:00 PM IST).`;
+      } else if (booked.includes(requestedTime)) {
+        requestedTimeAvailable = false;
+        note = `${requestedTime} on ${targetDate} is already booked.`;
+      } else {
+        requestedTimeAvailable = true;
+      }
+    }
+
+    let matchingSlotsInPeriod: string[] | undefined;
+    let period: { startTime: string; endTime: string } | undefined;
+    if (opts?.startTime || opts?.endTime) {
+      const startTime = normalizeSlotTime(opts.startTime || '09:30 AM');
+      const endTime = normalizeSlotTime(opts.endTime || '08:00 PM');
+      const startMins = parseTimeToMinutes(startTime) ?? 570;
+      const endMins = parseTimeToMinutes(endTime) ?? 1200;
+      period = { startTime, endTime };
+      matchingSlotsInPeriod = available.filter((s) => {
+        const mins = parseTimeToMinutes(s);
+        return mins !== null && mins >= startMins && mins <= endMins;
+      });
+    }
+
+    return {
+      date: targetDate,
+      availableSlots: available,
+      bookedSlots: booked,
+      ...(matchingSlotsInPeriod ? { matchingSlotsInPeriod, period } : {}),
+      ...(requestedTime ? { requestedTime, requestedTimeAvailable } : {}),
+      ...(note ? { note } : {}),
+    };
   },
 
   async bookAppointment(input: {
@@ -306,14 +476,23 @@ export const techcareStore = {
     const data = readDB();
     const targetDate = input.slotDate || getTomorrowIso();
     const cleanTime = normalizeSlotTime(input.slotTime) || '10:00 AM';
+    const avail = ALL_SLOTS.filter(
+      (s) => !data.appointments.some((a) => a.slot_date === targetDate && a.slot_time === s && a.status !== 'cancelled')
+    );
+
+    if (!isWithinBusinessHours(cleanTime)) {
+      return {
+        ok: false,
+        error: `Slot ${cleanTime} is outside TechCare booking hours (09:30 AM – 08:00 PM IST).`,
+        suggestedSlots: avail,
+      };
+    }
+
     const conflict = data.appointments.find(
       (a) => a.slot_date === targetDate && a.slot_time === cleanTime && a.status !== 'cancelled'
     );
 
     if (conflict) {
-      const avail = ALL_SLOTS.filter(
-        (s) => !data.appointments.some((a) => a.slot_date === targetDate && a.slot_time === s && a.status !== 'cancelled')
-      );
       return {
         ok: false,
         error: `Slot ${cleanTime} on ${targetDate} is no longer available.`,
@@ -346,18 +525,28 @@ export const techcareStore = {
   },
 
   async rescheduleAppointment(input: {
-    bookingCode: string;
+    bookingCode?: string;
     verifiedPhone: string;
+    oldDate?: string;
+    oldTime?: string;
     newDate: string;
     newTime: string;
   }): Promise<{ ok: boolean; appointment?: Appointment; error?: string; suggestedSlots?: string[] }> {
     const data = readDB();
     const cleanPhone = String(input.verifiedPhone || '').replace(/\D/g, '').slice(-10);
-    const idx = data.appointments.findIndex(
-      (a) => a.booking_code.toUpperCase() === String(input.bookingCode || '').toUpperCase().trim()
-    );
+    const idx = findAppointmentIndex(data, {
+      bookingCode: input.bookingCode,
+      verifiedPhone: cleanPhone,
+      slotDate: input.oldDate,
+      slotTime: input.oldTime,
+    });
     if (idx === -1) {
-      return { ok: false, error: `Booking code ${input.bookingCode} was not found.` };
+      return {
+        ok: false,
+        error: input.bookingCode
+          ? `Booking code ${input.bookingCode} was not found.`
+          : 'No matching active appointment found for that date/time.',
+      };
     }
     const appt = data.appointments[idx];
     if (appt.customer_phone !== cleanPhone) {
@@ -402,17 +591,27 @@ export const techcareStore = {
   },
 
   async cancelAppointment(input: {
-    bookingCode: string;
+    bookingCode?: string;
     verifiedPhone: string;
+    slotDate?: string;
+    slotTime?: string;
     confirmedByCaller: boolean;
   }): Promise<{ ok: boolean; appointment?: Appointment; error?: string; needsConfirmation?: boolean }> {
     const data = readDB();
     const cleanPhone = String(input.verifiedPhone || '').replace(/\D/g, '').slice(-10);
-    const idx = data.appointments.findIndex(
-      (a) => a.booking_code.toUpperCase() === String(input.bookingCode || '').toUpperCase().trim()
-    );
+    const idx = findAppointmentIndex(data, {
+      bookingCode: input.bookingCode,
+      verifiedPhone: cleanPhone,
+      slotDate: input.slotDate,
+      slotTime: input.slotTime,
+    });
     if (idx === -1) {
-      return { ok: false, error: `Booking code ${input.bookingCode} was not found.` };
+      return {
+        ok: false,
+        error: input.bookingCode
+          ? `Booking code ${input.bookingCode} was not found.`
+          : `No active appointment found${input.slotDate ? ` on ${input.slotDate}` : ''}${input.slotTime ? ` at ${normalizeSlotTime(input.slotTime)}` : ''}.`,
+      };
     }
     const appt = data.appointments[idx];
     if (appt.customer_phone !== cleanPhone) {
@@ -421,10 +620,14 @@ export const techcareStore = {
         error: 'Security blocked: Caller is not authorized to view or cancel another customer’s appointment.',
       };
     }
+    if (appt.status === 'cancelled') {
+      return { ok: false, error: `Booking ${appt.booking_code} is already cancelled.` };
+    }
     if (!input.confirmedByCaller) {
       return {
         ok: false,
         needsConfirmation: true,
+        appointment: appt,
         error: 'Explicit caller confirmation is required before cancelling this appointment.',
       };
     }

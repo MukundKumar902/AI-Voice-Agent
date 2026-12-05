@@ -1,6 +1,123 @@
 {
   "appointments": [
     {
+      "id": "e0ba9935-3d26-4551-8908-171821edacd4",
+      "booking_code": "TC-9475",
+      "customer_name": "Excise",
+      "customer_phone": "1234567890",
+      "service": "Repair / Support",
+      "device_model": "Not specified",
+      "slot_date": "2026-12-09",
+      "slot_time": "01:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:09:45.635Z"
+    },
+    {
+      "id": "acf433bb-bda8-4a1d-8709-ce546a28ed1b",
+      "booking_code": "TC-4914",
+      "customer_name": "स ई जी",
+      "customer_phone": "1234567890",
+      "service": "General Service",
+      "device_model": "Not specified",
+      "slot_date": "2026-12-10",
+      "slot_time": "01:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:08:43.057Z"
+    },
+    {
+      "id": "36ebbdab-ad48-4152-8c6d-41b0a4c51a2e",
+      "booking_code": "TC-2643",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-12",
+      "slot_time": "02:00 PM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:07:15.023Z"
+    },
+    {
+      "id": "ec70df12-c8fe-4236-94a3-6bcec64b4270",
+      "booking_code": "TC-1833",
+      "customer_name": "Customer",
+      "customer_phone": "9876543210",
+      "service": "General Repair",
+      "device_model": "Not Specified",
+      "slot_date": "2026-12-06",
+      "slot_time": "03:00 PM",
+      "status": "cancelled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:06:34.787Z"
+    },
+    {
+      "id": "7429f7fa-aa6b-4de9-aa50-695c73d88391",
+      "booking_code": "TC-1589",
+      "customer_name": "Valued Customer",
+      "customer_phone": "9876543210",
+      "service": "General Repair",
+      "device_model": "Standard Device",
+      "slot_date": "2026-12-06",
+      "slot_time": "10:00 AM",
+      "status": "cancelled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:06:27.061Z"
+    },
+    {
+      "id": "4e21a350-8efa-4dcc-bc51-2cc9a3365dd2",
+      "booking_code": "TC-1468",
+      "customer_name": "CLI Test Caller",
+      "customer_phone": "9876543210",
+      "service": "OS & Software Recovery",
+      "device_model": "Laptop / PC",
+      "slot_date": "2026-12-12",
+      "slot_time": "11:30 AM",
+      "status": "confirmed",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:03:00.431Z"
+    },
+    {
+      "id": "24568fbb-38f0-4e20-a4df-58f7d21da23d",
+      "booking_code": "TC-6938",
+      "customer_name": "Mukund",
+      "customer_phone": "9876543210",
+      "service": "General Repair",
+      "device_model": "General Repair",
+      "slot_date": "2026-12-06",
+      "slot_time": "10:00 AM",
+      "status": "cancelled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:02:42.358Z"
+    },
+    {
+      "id": "74a5c395-e1a3-4740-9d0b-26108d7d3db6",
+      "booking_code": "TC-6123",
+      "customer_name": "Customer",
+      "customer_phone": "9876543210",
+      "service": "General Repair",
+      "device_model": "Not specified",
+      "slot_date": "2026-12-06",
+      "slot_time": "10:00 AM",
+      "status": "cancelled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:02:35.537Z"
+    },
+    {
+      "id": "d2348753-423f-47c5-aad3-57d5fed2f402",
+      "booking_code": "TC-4864",
+      "customer_name": "Mukund",
+      "customer_phone": "9876543210",
+      "service": "General Repair / Diagnostics",
+      "device_model": "General Smartphone",
+      "slot_date": "2026-12-06",
+      "slot_time": "10:00 AM",
+      "status": "cancelled",
+      "notes": "Booked via Voice.ai Agent",
+      "created_at": "2026-12-05T18:01:44.337Z"
+    },
+    {
       "id": "50bf3976-a46c-43db-9f38-58c3116d4b70",
       "booking_code": "TC-4078",
       "customer_name": "Judge Check",
@@ -35,7 +152,7 @@
       "device_model": "Laptop / PC",
       "slot_date": "2026-12-06",
       "slot_time": "10:00 AM",
-      "status": "confirmed",
+      "status": "cancelled",
       "notes": "Booked via Voice.ai Agent",
       "created_at": "2026-12-05T17:07:45.791Z"
     },
@@ -232,6 +349,11 @@
       "phone": "9123456789",
       "pin": "5678",
       "name": "Aarav Sharma"
+    },
+    {
+      "phone": "1234567890",
+      "pin": "1234",
+      "name": "स ई जी"
     }
   ],
   "kbDocs": [
@@ -528,6 +650,311 @@
     ]
   ],
   "turnLogs": [
+    {
+      "id": "d96fc569-2bc2-4f30-bf5a-171fa3d32c18",
+      "created_at": "2026-12-05T18:18:10.571Z",
+      "prompt": "which model do you use",
+      "reply": "I use an advanced conversational AI model powered by Google to assist you here at TechCare. Is there a service or appointment you'd like help with today?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1290,
+      "input_tokens": 1871,
+      "output_tokens": 32,
+      "tts_chars": 153,
+      "cost_usd": 0.000812,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "6b412d14-fdba-4674-aeed-94390324edb6",
+      "created_at": "2026-12-05T18:15:22.107Z",
+      "prompt": "what is the capital of India",
+      "reply": "The capital of India is New Delhi.",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1001,
+      "input_tokens": 1862,
+      "output_tokens": 8,
+      "tts_chars": 34,
+      "cost_usd": 0.000325,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "a2ea7537-f48e-4f0d-8b2f-488a3acd7bdd",
+      "created_at": "2026-12-05T18:14:54.663Z",
+      "prompt": "TC 7332",
+      "reply": "Could you please share your 10-digit registered phone number and 4-digit security PIN so I can verify your identity and pull up your appointment for TC-7332?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 2106,
+      "input_tokens": 3732,
+      "output_tokens": 64,
+      "tts_chars": 157,
+      "cost_usd": 0.001027,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "c20e3c3b-295a-422d-8316-aa3746755890",
+      "created_at": "2026-12-05T18:14:31.021Z",
+      "prompt": "coding 7332 is my appointment booking code",
+      "reply": "It looks like \"7332\" might be a reference number, but our booking codes start with TC, like TC-1042. Could you please share your registered phone number or full booking code so I can help you with your appointment?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1376,
+      "input_tokens": 3864,
+      "output_tokens": 75,
+      "tts_chars": 214,
+      "cost_usd": 0.001272,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "0ce22679-9772-4811-a130-4c1141f1542c",
+      "created_at": "2026-12-05T18:14:09.539Z",
+      "prompt": "1332 is the code of my confirmation",
+      "reply": "It sounds like you might be mentioning a booking or confirmation code. Could you please share your registered phone number or 4-digit PIN so I can verify your account and help you with your appointment?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1265,
+      "input_tokens": 3869,
+      "output_tokens": 64,
+      "tts_chars": 202,
+      "cost_usd": 0.001221,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "25fd9d67-6014-4ac9-8b0e-c4180476170e",
+      "created_at": "2026-12-05T18:13:51.731Z",
+      "prompt": "cancel my appointment and code is 4698",
+      "reply": "I'm sorry, but that PIN doesn't match our records for security verification. Could you please double-check your 4-digit security PIN?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1486,
+      "input_tokens": 3964,
+      "output_tokens": 66,
+      "tts_chars": 133,
+      "cost_usd": 0.000955,
+      "tools_used": [
+        "search_knowledge_base",
+        "verify_caller"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Rejected: Incorrect 4-digit security PIN. Access denied."
+    },
+    {
+      "id": "589acc88-5b05-4598-9b43-bb4143835184",
+      "created_at": "2026-12-05T18:13:01.014Z",
+      "prompt": "are you able to cancel my appointment at tomorrow",
+      "reply": "I see you want to cancel your appointment for tomorrow, but I need to make sure I have your correct registered phone number and 4-digit security PIN to access and cancel it safely. Could you please share those with me?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 3543,
+      "input_tokens": 5947,
+      "output_tokens": 124,
+      "tts_chars": 218,
+      "cost_usd": 0.001516,
+      "tools_used": [
+        "search_knowledge_base",
+        "verify_caller",
+        "cancel_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Blocked: Security blocked: Caller is not authorized to view or cancel another customer’s appointment."
+    },
+    {
+      "id": "5d17b576-7469-41a0-9d25-8cfef6eb8da3",
+      "created_at": "2026-12-05T18:12:18.403Z",
+      "prompt": "hello",
+      "reply": "Hello! How can I help you with TechCare today?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1056,
+      "input_tokens": 1673,
+      "output_tokens": 12,
+      "tts_chars": 46,
+      "cost_usd": 0.000356,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "2662447b-0982-4f3c-ad6d-5e25453e2112",
+      "created_at": "2026-12-05T18:10:13.574Z",
+      "prompt": "व्हाट इस माय एंड ई कैंसिल माय बुकिंग",
+      "reply": "I'm sorry, but I can't find an appointment registered under your phone number for that booking code, and security prevented the cancellation. Would you like me to connect you with a human engineer to help sort this out?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 3173,
+      "input_tokens": 7470,
+      "output_tokens": 142,
+      "tts_chars": 219,
+      "cost_usd": 0.00168,
+      "tools_used": [
+        "search_knowledge_base",
+        "verify_caller",
+        "cancel_appointment",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "Blocked: Security blocked: Caller is not authorized to view or cancel another customer’s appointment."
+    },
+    {
+      "id": "b89ee796-0f5d-4879-9814-fb6af96e7512",
+      "created_at": "2026-12-05T18:09:47.561Z",
+      "prompt": "बुक माय अपॉइंटमेंट एट 9 दिसंबर एट 1:00 p.m.",
+      "reply": "Your appointment is successfully booked for December 9th at 1:00 PM. Your booking code is TC-9475.",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 4421,
+      "input_tokens": 6074,
+      "output_tokens": 151,
+      "tts_chars": 98,
+      "cost_usd": 0.00106,
+      "tools_used": [
+        "search_knowledge_base",
+        "check_available_slots",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "90fa8dd6-3244-4714-9593-5a1c6219334e",
+      "created_at": "2026-12-05T18:09:17.972Z",
+      "prompt": "कैन यू टॉक इन इंग्लिश",
+      "reply": "Sure, I can speak in English. How can I help you today?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 992,
+      "input_tokens": 1880,
+      "output_tokens": 15,
+      "tts_chars": 55,
+      "cost_usd": 0.000414,
+      "tools_used": [
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "cd9ba0b9-6372-4509-8511-f8e883451f4a",
+      "created_at": "2026-12-05T18:08:44.494Z",
+      "prompt": "मुझे 10 तारीख के दिन में 1:00 का स्टाल चाहिए और मेरा नाम स ई जी है",
+      "reply": "आपका 10 दिसंबर को दोपहर 1:00 बजे का अपॉइंटमेंट बुक हो गया है। आपका बुकिंग कोड TC-4914 है।",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 3042,
+      "input_tokens": 6208,
+      "output_tokens": 150,
+      "tts_chars": 89,
+      "cost_usd": 0.001037,
+      "tools_used": [
+        "search_knowledge_base",
+        "check_available_slots",
+        "book_appointment"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "51d783da-d421-4c27-9c2f-2270dfa4c1b3",
+      "created_at": "2026-12-05T18:07:56.670Z",
+      "prompt": "मुझे 10 तारीख के दिन में 10:00 का अपॉइंटमेंट बुक करना मेरा नाम एक्साइज एंड मोबाइल नंबर 1 2 3 4 5 6 7 8 9 10 है",
+      "reply": "10 दिसंबर को सुबह 10:00 बजे का स्लॉट पहले से बुक है। इस दिन हमारे पास दोपहर 12:30, दोपहर 01:00 और शाम 05:00 बजे के स्लॉट खाली हैं। क्या आप इनमें से कोई समय चुनना चाहेंगे?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1703,
+      "input_tokens": 3768,
+      "output_tokens": 107,
+      "tts_chars": 170,
+      "cost_usd": 0.0011,
+      "tools_used": [
+        "search_knowledge_base",
+        "check_available_slots"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "9fb1b445-1bf3-4789-8d11-6b937677ac10",
+      "created_at": "2026-12-05T18:07:12.455Z",
+      "prompt": "मुझे अपना अपॉइंटमेंट बुक करना है टाइमिंग क्या रहेगी",
+      "reply": "TechCare Service Desk सोमवार से शनिवार सुबह 9:30 से रात 8:00 बजे तक और रविवार को सुबह 10:30 से शाम 4:00 बजे तक खुला रहता है। आप किस दिन और समय के लिए अपॉइंटमेंट बुक करना चाहते हैं?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 2443,
+      "input_tokens": 3708,
+      "output_tokens": 81,
+      "tts_chars": 180,
+      "cost_usd": 0.001123,
+      "tools_used": [
+        "search_knowledge_base",
+        "search_knowledge_base"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
+    {
+      "id": "41583d0e-9136-4f32-94ca-a530a278b18c",
+      "created_at": "2026-12-05T18:04:29.503Z",
+      "prompt": "4:00 का बुक कर दो",
+      "reply": "Aapka naam aur phone number kya rahega, taaki main kal sham 4:00 baje ka appointment book kar saku?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 1467,
+      "input_tokens": 3272,
+      "output_tokens": 58,
+      "tts_chars": 99,
+      "cost_usd": 0.000746,
+      "tools_used": [
+        "search_knowledge_base",
+        "check_available_slots"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": null
+    },
+    {
+      "id": "f0ff0a73-eb14-43fe-a4a5-511d8ec45301",
+      "created_at": "2026-12-05T18:04:04.338Z",
+      "prompt": "बुक माय अपॉइंटमेंट टुमारो 1:00 p.m.",
+      "reply": "Kal ke liye 1:00 PM ka koi slot available nahi hai. Hamare paas kal 10:00 AM, 11:30 AM, 02:00 PM, aur 04:00 PM ke slots khali hain. Aap inmein se kaun sa time lena chahenge?",
+      "model": "gemini-flash-lite-latest",
+      "latency_ms": 2412,
+      "input_tokens": 2942,
+      "output_tokens": 98,
+      "tts_chars": 173,
+      "cost_usd": 0.001025,
+      "tools_used": [
+        "search_knowledge_base",
+        "check_available_slots"
+      ],
+      "resolved": true,
+      "escalated": false,
+      "failure_reason": "out_of_knowledge_base_query"
+    },
     {
       "id": "02179bc0-0759-4dac-9b49-12d31ede0cb4",
       "created_at": "2026-12-04T04:31:31.030Z",
@@ -830,6 +1257,26 @@
     }
   ],
   "escalations": [
+    {
+      "id": "5519cbda-cd41-4e58-a9cd-45ecc874a8b1",
+      "ticket_code": "ESC-4968",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-05T18:07:17.348Z"
+    },
+    {
+      "id": "b4b9b6ed-b895-4a66-b798-c2765c42d6be",
+      "ticket_code": "ESC-6710",
+      "caller_name": "Mukund",
+      "caller_phone": "9876543210",
+      "summary": "Escalate test",
+      "status": "callback_queued",
+      "assigned_engineer": "Priority Callback Queue (15-min SLA)",
+      "created_at": "2026-12-05T18:03:02.878Z"
+    },
     {
       "id": "69b71e0e-b31d-4e61-8e04-8a2677eccb8d",
       "ticket_code": "ESC-6488",
