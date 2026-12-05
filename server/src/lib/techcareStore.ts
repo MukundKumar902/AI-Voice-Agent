@@ -84,12 +84,52 @@ interface TechCareLocalDB {
 
 export const ALL_SLOTS = ['10:00 AM', '11:30 AM', '02:00 PM', '04:00 PM', '06:00 PM'];
 
+export function normalizeSlotTime(raw: string): string {
+  const s = String(raw || '').toLowerCase().replace(/\s+/g, '').replace('.', ':');
+  if (!s) return '';
+  if (/^(10|10:00)(am)?$/.test(s)) return '10:00 AM';
+  if (/^(11:30)(am)?$/.test(s)) return '11:30 AM';
+  if (/^(0?2|2:00|02:00)(pm)?$/.test(s) || /^14(:00)?$/.test(s)) return '02:00 PM';
+  if (/^(0?4|4:00|04:00)(pm)?$/.test(s) || /^16(:00)?$/.test(s)) return '04:00 PM';
+  if (/^(0?6|6:00|06:00)(pm)?$/.test(s) || /^18(:00)?$/.test(s)) return '06:00 PM';
+
+  const m = String(raw).trim().match(/\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*(am|pm)\b/i);
+  if (m) {
+    const h = m[1].padStart(2, '0');
+    const min = m[2] || '00';
+    return `${h}:${min} ${m[3].toUpperCase()}`;
+  }
+  return String(raw).trim();
+}
+
+export function extractRequestedSlotTime(prompt: string): string | null {
+  const p = String(prompt || '').toLowerCase();
+  if (/\b11[:.]?30\s*(am)?\b/.test(p)) return '11:30 AM';
+  if (/\b10(?::00)?\s*(am)?\b|\b10\s*baje\b/.test(p)) return '10:00 AM';
+  if (/\b(?:0?2(?::00)?\s*pm|14(?::00)?|2\s*baje)\b/.test(p)) return '02:00 PM';
+  if (/\b(?:0?4(?::00)?\s*pm|16(?::00)?|4\s*baje)\b/.test(p)) return '04:00 PM';
+  if (/\b(?:0?6(?::00)?\s*pm|18(?::00)?|6\s*baje)\b/.test(p)) return '06:00 PM';
+  const generic = p.match(/\b(1[0-2]|0?[1-9])(?:[:.](\d{2}))?\s*(am|pm)\b/i);
+  return generic ? normalizeSlotTime(generic[0]) : null;
+}
+
+export function extractRequestedSlotDate(prompt: string): string | null {
+  const p = String(prompt || '').toLowerCase();
+  const iso = p.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (iso) return iso[1];
+  if (/\b(today|aaj)\b/.test(p)) return getTodayIso();
+  if (/\b(tomorrow|kal)\b/.test(p)) return getTomorrowIso();
+  return null;
+}
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
 export function getTodayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 export function getTomorrowIso(): string {
-  return new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  return new Date(Date.now() + IST_OFFSET_MS + 86400000).toISOString().slice(0, 10);
 }
 
 function seedTechCare(): TechCareLocalDB {
@@ -265,8 +305,9 @@ export const techcareStore = {
 
     const data = readDB();
     const targetDate = input.slotDate || getTomorrowIso();
+    const cleanTime = normalizeSlotTime(input.slotTime) || '10:00 AM';
     const conflict = data.appointments.find(
-      (a) => a.slot_date === targetDate && a.slot_time === input.slotTime && a.status !== 'cancelled'
+      (a) => a.slot_date === targetDate && a.slot_time === cleanTime && a.status !== 'cancelled'
     );
 
     if (conflict) {
@@ -275,7 +316,7 @@ export const techcareStore = {
       );
       return {
         ok: false,
-        error: `Slot ${input.slotTime} on ${targetDate} is no longer available.`,
+        error: `Slot ${cleanTime} on ${targetDate} is no longer available.`,
         suggestedSlots: avail,
       };
     }
@@ -289,7 +330,7 @@ export const techcareStore = {
       service: input.service || 'Hardware & Thermal Diagnostics',
       device_model: input.deviceModel || 'Laptop / PC',
       slot_date: targetDate,
-      slot_time: input.slotTime,
+      slot_time: cleanTime,
       status: 'confirmed',
       notes: input.notes || 'Booked via Voice.ai Agent',
       created_at: new Date().toISOString(),
@@ -330,11 +371,12 @@ export const techcareStore = {
     }
 
     const targetDate = input.newDate || appt.slot_date;
+    const cleanNewTime = normalizeSlotTime(input.newTime) || input.newTime;
     const conflict = data.appointments.find(
       (a) =>
         a.id !== appt.id &&
         a.slot_date === targetDate &&
-        a.slot_time === input.newTime &&
+        a.slot_time === cleanNewTime &&
         a.status !== 'cancelled'
     );
     if (conflict) {
@@ -343,7 +385,7 @@ export const techcareStore = {
       );
       return {
         ok: false,
-        error: `Slot ${input.newTime} on ${targetDate} is already taken.`,
+        error: `Slot ${cleanNewTime} on ${targetDate} is already taken.`,
         suggestedSlots: avail,
       };
     }
@@ -351,7 +393,7 @@ export const techcareStore = {
     data.appointments[idx] = {
       ...appt,
       slot_date: targetDate,
-      slot_time: input.newTime,
+      slot_time: cleanNewTime,
       status: 'rescheduled',
     };
     writeDB(data);

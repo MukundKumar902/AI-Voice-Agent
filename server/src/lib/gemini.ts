@@ -7,7 +7,13 @@ import {
   type ChaosConfig,
   type ToolTraceItem,
 } from './techcareTools.js';
-import { getTodayIso, getTomorrowIso, techcareStore } from './techcareStore.js';
+import {
+  extractRequestedSlotDate,
+  extractRequestedSlotTime,
+  getTodayIso,
+  getTomorrowIso,
+  techcareStore,
+} from './techcareStore.js';
 
 export interface GeminiTurnInput {
   prompt: string;
@@ -47,8 +53,8 @@ export async function generateVoiceReply(input: GeminiTurnInput): Promise<Gemini
   const start = Date.now();
   const candidates =
     input.plan === 'pro'
-      ? ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3-flash-preview']
-      : ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+      ? ['gemini-flash-lite-latest', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite']
+      : ['gemini-flash-lite-latest', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
 
   const toolTrace: ToolTraceItem[] = [];
 
@@ -113,10 +119,11 @@ export async function generateVoiceReply(input: GeminiTurnInput): Promise<Gemini
       ? `2. TECHCARE KB GROUNDING: Answer TechCare business/hours/pricing/repair/policy questions ONLY from the verified KB entries above (or search_knowledge_base). If NO_KB_MATCH on a business/service question, explicitly say it is outside TechCare's approved knowledge base — NEVER invent facts.`
       : `2. Answer general queries helpfully within your PRIMARY AGENT INSTRUCTIONS. If the user asks about TechCare Service Desk hours, pricing, warranty, or bookings, call search_knowledge_base or appointment tools first.`,
     `3. NEVER confirm a booking, reschedule, or cancellation unless the corresponding backend tool returns ok: true. If a tool returns timeout: true or conflict: true, apologize clearly, explain the error, and offer available suggested slots or human callback.`,
-    `4. SECURITY: Before viewing, rescheduling, or cancelling any appointment, verify the caller using verify_caller(phone, pin). If a caller asks about another customer's booking without matching phone/PIN, refuse access cleanly.`,
-    `5. DESTRUCTIVE CONFIRMATION: Before calling cancel_appointment with confirmedByCaller=true, ask the caller to confirm unless they explicitly confirmed in the current turn.`,
-    `6. HUMAN ESCALATION: If the caller asks to speak to a human/engineer, call escalate_to_human with a concise summary. If transferred=false, relay the fallback callback ticket code cleanly.`,
-    `7. NATURAL VOICE STYLE: Respond in warm, natural human spoken phrasing (1-3 crisp sentences, zero markdown symbols or bullet lists) matching English, Hindi, or Hinglish naturally.`,
+    `4. BOOKING TIME & DATE ACCURACY: Always book or reschedule for the EXACT date (today/aaj = ${today}, tomorrow/kal = ${tomorrow}) and EXACT slot time requested by the caller (standard slots: 10:00 AM, 11:30 AM, 02:00 PM, 04:00 PM, 06:00 PM). NEVER silently change 10:00 AM to 02:00 PM or substitute another time — if the requested slot is unavailable, inform the caller and offer open slots.`,
+    `5. SECURITY: Before viewing, rescheduling, or cancelling any appointment, verify the caller using verify_caller(phone, pin). If a caller asks about another customer's booking without matching phone/PIN, refuse access cleanly.`,
+    `6. DESTRUCTIVE CONFIRMATION: Before calling cancel_appointment with confirmedByCaller=true, ask the caller to confirm unless they explicitly confirmed in the current turn.`,
+    `7. HUMAN ESCALATION: If the caller asks to speak to a human/engineer, call escalate_to_human with a concise summary. If transferred=false, relay the fallback callback ticket code cleanly.`,
+    `8. NATURAL VOICE STYLE: Respond in warm, natural human spoken phrasing (1-3 crisp sentences, zero markdown symbols or bullet lists) matching English, Hindi, or Hinglish naturally.`,
   ].join('\n');
 
   const contents: Content[] = (input.history ?? []).slice(-6).map((m) => ({
@@ -163,9 +170,18 @@ export async function generateVoiceReply(input: GeminiTurnInput): Promise<Gemini
           loopContents.push({ role: 'model', parts: modelParts });
 
           const responseParts = [];
+          const explicitTime = extractRequestedSlotTime(input.prompt);
+          const explicitDate = extractRequestedSlotDate(input.prompt);
           for (const fc of fnCalls) {
             const name = fc.name || '';
-            const args = (fc.args ?? {}) as Record<string, unknown>;
+            const args = { ...((fc.args ?? {}) as Record<string, unknown>) };
+            if (name === 'book_appointment') {
+              if (explicitTime) args.slotTime = explicitTime;
+              if (explicitDate) args.slotDate = explicitDate;
+            } else if (name === 'reschedule_appointment') {
+              if (explicitTime) args.newTime = explicitTime;
+              if (explicitDate) args.newDate = explicitDate;
+            }
             const { result, trace } = await executeTechCareTool(name, args, input.chaos);
             toolTrace.push(trace);
             responseParts.push({
@@ -263,15 +279,17 @@ async function runDeterministicFallback(
     };
   }
 
-  if (p.includes('book') || p.includes('appointment') || p.includes('slot')) {
+  if (/\b(book|appointment|optment|apointment|appoint|slot)\b/i.test(p)) {
+    const requestedDate = extractRequestedSlotDate(input.prompt) ?? getTomorrowIso();
+    const requestedTime = extractRequestedSlotTime(input.prompt) ?? '10:00 AM';
     const { result, trace } = await executeTechCareTool(
       'book_appointment',
       {
         customerName: 'Mukund Kumar',
         customerPhone: '9876543210',
         service: 'Hardware & Thermal Diagnostics',
-        slotDate: getTomorrowIso(),
-        slotTime: '02:00 PM',
+        slotDate: requestedDate,
+        slotTime: requestedTime,
       },
       input.chaos
     );
